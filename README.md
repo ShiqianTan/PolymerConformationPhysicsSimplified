@@ -6,7 +6,17 @@
 
 一条有 100 节的自由连接链，每节长 1 纳米。把它拉直有 100 纳米。松手后，为什么两端的典型距离只有 10 纳米？
 
-《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书用 16 个问题串起 16 张交互图和 16 道自测。只需了解向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 16 讲、36 个逐步推导专题、16 张交互图、6 张补充曲线图和 16 道自测。只需了解向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+
+## 逐步推导版
+
+[36 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
+
+每讲先读概览和自测，再按需进入推导。54 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
+
+- 刚接触构象统计，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。
+- 学过微积分，可以跟着算[固定一端后的链段密度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-3)或[拉伸涨落与响应](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch6-2)。
+- 对相变感兴趣，可以用[共存线与局部失稳线的数值例子](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch14-2)理解亚稳区。
 
 ## 从一个实验开始
 
@@ -38,6 +48,7 @@ npm test
 ```
 
 - [Markdown 书稿](src/讲义.md) 保存中文讲解与 LaTeX 公式。每段或每个独立公式占一行，保留各讲标题、插图标记和自测格式。
+- [详细推导](src/推导.md) 每节首行依次写讲号、标题、原文位置。每个专题占一页。已有专题的顺序决定链接，请将同讲新增专题放在该讲末尾。补充曲线图见 [plots.cjs](src/plots.cjs)。
 - [图形代码](src/figures.js) 负责 SVG 和模拟数据。[阅读器模板](src/reader.html) 配合 [脚本](src/ui.js)、[正文与打印样式](src/style.css) 及 [屏幕样式](src/reader.css) 工作。
 - [构建脚本](src/build.cjs) 生成根目录的本地预览及 `docs/index.html`。阅读器借鉴 [mdBook 的分章阅读设计](https://rust-lang.github.io/mdBook/guide/reading.html)，采用独立 HTML 模板和原生 JavaScript。
 - 书稿改动后，从首页用 Chrome 打印为 A4 PDF，选择无边距、100% 缩放、背景图形，关闭浏览器页眉页脚。核对公式与分页，更新 `docs/book.pdf`。打印时答案会自动展开。

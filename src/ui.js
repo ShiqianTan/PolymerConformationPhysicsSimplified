@@ -40,7 +40,9 @@ function progress(){
 }
 function show(){
  const id=location.hash.slice(1)
- current=Math.max(0,pages.findIndex(p=>p.id===id))
+ const target=document.getElementById(id)
+ const page=target?.closest('section')
+ current=Math.max(0,pages.indexOf(page))
  document.body.classList.add('reading')
  pages.forEach((p,i)=>{
   p.classList.toggle('current',i===current)
@@ -48,18 +50,23 @@ function show(){
   if(i===current)links[i].setAttribute('aria-current','page')
   else links[i].removeAttribute('aria-current')
  })
- if(current)store('last',current)
+ if(current){
+  store('last',current)
+  store('anchor',target?.matches('.dive')?id:page.id)
+ }
  const last=Number(store('last'))
  if(pages[last]&&last){
   $('#read').textContent='继续读第 '+last+' 讲　→'
-  $('#read').href='#ch'+last
+  const saved=document.getElementById(store('anchor'))
+  $('#read').href='#'+(saved?.closest('section')===pages[last]?saved.id:'ch'+last)
  }
  document.title=pages[current].querySelector('h1,h2').textContent+' · 高分子构象物理'
  setMenu(false)
  const active=links[current]
  if(active.offsetTop<menu.scrollTop||active.offsetTop+active.offsetHeight>menu.scrollTop+menu.clientHeight)
    menu.scrollTop=active.offsetTop-menu.clientHeight/2
- window.scrollTo(0,0)
+ if(target?.matches('.dive,#outline'))target.scrollIntoView()
+ else window.scrollTo(0,0)
  progress()
 }
 history.scrollRestoration='manual'
@@ -68,30 +75,46 @@ window.addEventListener('hashchange',show)
 window.addEventListener('scroll',progress,{passive:true})
 window.addEventListener('resize',progress)
 const terms=['','random walk FJC freely jointed chain','radius of gyration','Gaussian distribution','Kuhn length wormlike chain persistence length WLC','Debye scattering structure factor','Langevin entropic elasticity','confinement','Flory excluded volume','theta coil globule collapse','Pincus blob','semidilute overlap concentration','melt correlation hole','ring topology','Flory Huggins critical spinodal','nucleation','molecular individualism']
-const records=pages.slice(1).map((p,j)=>{
- const node=p.querySelector('.inner').cloneNode(true)
+const glossary={
+ 'ch2-2':'center of mass segment distribution', 'ch2-3':'asphericity anisotropy',
+ 'ch2-4':'star polymer', 'ch3-2':'propagator diffusion equation Green function',
+ 'ch3-3':'segment density erfc', 'ch4-2':'bending stiffness Odijk',
+ 'ch6-2':'fluctuation response', 'ch6-3':'Marko Siggia',
+ 'ch7-2':'de Gennes tube', 'ch8-3':'renormalization group RG 重整化群',
+ 'ch11-2':'screening RPA random phase approximation', 'ch11-3':'solvent molecular weight',
+ 'ch13-2':'ring closure topology', 'ch14-2':'common tangent binodal spinodal',
+ 'ch14-3':'correlation length'
+}
+const records=pages.slice(1).flatMap((page,j)=>Array.from(page.querySelectorAll('article'),p=>{
+ const node=p.querySelector('.body').cloneNode(true)
+ node.querySelector('.subnav')?.remove()
  node.querySelectorAll('figure,.pager,.narrow').forEach(e=>e.remove())
  node.querySelectorAll('.katex').forEach(e=>e.replaceWith(' '+e.querySelector('annotation').textContent+' '))
- return {id:p.id,title:links[j+1].textContent.slice(0,2)+'　'+p.querySelector('h2').textContent,
-  text:node.textContent.replace(/\s+/g,' ').trim()+' '+terms[j+1]}
-})
+ const ref=p.querySelector('.meta span').textContent
+ const numbers=[...ref.matchAll(/(\d+)\.(\d+)–\1\.(\d+)/g)].flatMap(([,ch,a,b])=>
+   Array.from({length:Number(b)-Number(a)+1},(_,n)=>ch+'.'+(n+Number(a))))
+ return {id:p.id||page.id, equations:[...(ref.match(/\d+\.\d+/g)||[]),...numbers],title:links[j+1].textContent.slice(0,2)+'　'+p.querySelector('h2').textContent,
+  text:node.textContent.replace(/\s+/g,' ').trim()+' '+(p.id?(glossary[p.id]||''):terms[j+1])+' '+numbers.join(' ')}
+}))
 function results(){
- const q=query.value.trim().toLowerCase()
+ const q=query.value.trim().toLowerCase().replace(/^式\s*(?=\d)/,'')
  const hits=$('#hits')
  hits.replaceChildren()
  for(const ch of records){
+  const isNumber=/^\d+\.\d+$/.test(q)
+  if(isNumber&&!ch.equations.includes(q))continue
   const i=ch.text.toLowerCase().indexOf(q)
   if(i<0)continue
   const a=document.createElement('a')
   a.href='#'+ch.id
   a.textContent=ch.title
-  if(q){
+  if(q&&!isNumber){
    const excerpt=document.createElement('small'),mark=document.createElement('mark')
    mark.textContent=ch.text.slice(i,i+q.length)
    excerpt.append(ch.text.slice(Math.max(0,i-18),i),mark,ch.text.slice(i+q.length,i+q.length+36))
    a.append(excerpt)
   }
-  a.onclick=()=>searchBox.close()
+  a.onclick=()=>{searchBox.close();if(location.hash===a.hash)show()}
   hits.append(a)
  }
  if(!hits.childElementCount)hits.textContent='没有匹配的章节。试试「回转半径」或「Flory」。'
