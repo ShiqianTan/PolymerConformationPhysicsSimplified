@@ -15,6 +15,7 @@
   <button id="toggle" aria-expanded="false" aria-controls="menu">目录</button>
   <button id="find" aria-label="搜索全书"><span aria-hidden="true">⌕</span> 搜索 <kbd>/</kbd></button>
   <button id="size" title="切换字号" aria-label="切换字号">Aa</button>
+  <a class="fast" href="#quick">速查</a>
   <a class="github" href="{{repo}}">GitHub ↗</a>
   <i></i>
 </header>
@@ -47,12 +48,13 @@
   </svg>
 </div>
 <p class="lead">一条有 100 节的链，每节长 1 纳米。把它拉直有 100 纳米，松手后，两端通常只隔多远？</p>
-<p>动手改变链长、拉力和溶剂条件。每讲先看图、做自测，再读详细推导。全书共 {{count}} 个推导专题。</p>
+<p>动手改变链长、拉力和溶剂条件。每讲先看图、做自测，再读详细推导。正文共 {{count}} 个推导专题。</p>
 <div class="actions">
   <a id="read" href="#ch1">开始阅读　→</a><a href="#outline">推导索引</a>
   <a href="book.pdf" download class="pdf">下载 PDF ↓</a>
   <a href="index.html" download="polymer-book.html" class="offline">离线网页版 ↓</a>
 </div>
+<div class="bookExtras"><a href="#toolbox">数学工具箱 <small>5 种方法 · 10 个实验</small></a><a href="#quick">公式和概念速查 <small>按关键词查找 →</small></a></div>
 <div class="guide"><b>初读路线</b>　{{route}}<br><b>数学准备</b>　向量、概率和一元微积分。⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。</div>
 <h2 class="contents">全书目录 <small>四篇　/　十六讲</small></h2>
 <div class="toc">{{toc}}</div>

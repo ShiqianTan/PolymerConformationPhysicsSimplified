@@ -1,6 +1,6 @@
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q))
-for(let f of all('figure')){
+for(let f of all('figure[data-i]')){
  let i=+f.dataset.i,alt=0,slider=f.querySelector('input'),button=f.querySelector('button')
  function update(){
   f.querySelector('b').textContent=slider.value
@@ -9,6 +9,43 @@ for(let f of all('figure')){
  slider.oninput=update
  if(button)button.onclick=()=>{alt++;update()}
 }
+for(const f of all('figure[data-lab]')){
+ const i=Number(f.dataset.lab),slider=f.querySelector('input')
+ let seed=0
+ function update(){
+  f.querySelector('b').textContent=slider.value
+  f.querySelector('.diagram').innerHTML=mathLabs.draw(i,+slider.value,seed)
+ }
+ slider.oninput=update
+ f.querySelector('button').onclick=()=>{
+  if(i===10)seed++
+  else slider.value=slider.defaultValue
+  update()
+ }
+}
+const filter=$('#filter')
+const refs=all('.entry').map(el=>{
+ const copy=el.cloneNode(true)
+ copy.querySelectorAll('.katex').forEach(k=>k.replaceWith(' '+k.querySelector('annotation').textContent+' '+k.querySelector('.katex-html').textContent))
+ return {el,terms:(copy.textContent+' '+el.closest('article').querySelector('h2').textContent).toLowerCase()}
+})
+function filterRefs(){
+ const words=filter.value.toLowerCase().trim().split(/\s+/)
+ let count=0
+ for(const {el,terms} of refs){
+  const match=words.every(w=>terms.includes(w))
+  el.classList.toggle('filtered',!match)
+  if(match)count++
+ }
+ all('.sheetRef').forEach(section=>section.classList.toggle('filtered',!section.querySelector('.entry:not(.filtered)')))
+ $('#matches').textContent=count?'找到 '+count+' / '+refs.length+' 条':'没有匹配的条目。试试更短的关键词，或用顶部的全书搜索。'
+ progress()
+}
+filter.oninput=filterRefs
+$('#quick').addEventListener('click',e=>{
+ const a=e.target.closest('a')
+ if(a && a.hash===location.hash)show()
+})
 const pages=all('main section:not(.paper)'), links=all('#menu a')
 const searchBox=$('#search'),query=$('#query'),menu=$('#menu'),toggle=$('#toggle')
 const store=(key,value)=>{
@@ -50,22 +87,23 @@ function show(){
   if(i===current)links[i].setAttribute('aria-current','page')
   else links[i].removeAttribute('aria-current')
  })
+ if(page?.id==='quick'){filter.value='';filterRefs()}
  if(current){
   store('last',current)
-  store('anchor',target?.matches('.dive')?id:page.id)
+  store('anchor',target?.matches('.dive,.lesson,.sheetRef')?id:page.id)
  }
  const last=Number(store('last'))
  if(pages[last]&&last){
-  $('#read').textContent='继续读第 '+last+' 讲　→'
+  $('#read').textContent=last>16?'继续读 · '+links[last].lastChild.textContent+' →':'继续读第 '+last+' 讲　→'
   const saved=document.getElementById(store('anchor'))
-  $('#read').href='#'+(saved?.closest('section')===pages[last]?saved.id:'ch'+last)
+  $('#read').href='#'+(saved?.closest('section')===pages[last]?saved.id:pages[last].id)
  }
  document.title=pages[current].querySelector('h1,h2').textContent+' · 高分子构象物理'
  setMenu(false)
  const active=links[current]
  if(active.offsetTop<menu.scrollTop||active.offsetTop+active.offsetHeight>menu.scrollTop+menu.clientHeight)
    menu.scrollTop=active.offsetTop-menu.clientHeight/2
- if(target?.matches('.dive,#outline'))target.scrollIntoView()
+ if(target?.matches('.dive,.lesson,.sheetRef,#outline'))target.scrollIntoView()
  else window.scrollTo(0,0)
  progress()
 }
@@ -88,19 +126,21 @@ const glossary={
 const records=pages.slice(1).flatMap((page,j)=>Array.from(page.querySelectorAll('article'),p=>{
  const node=p.querySelector('.body').cloneNode(true)
  node.querySelector('.subnav')?.remove()
- node.querySelectorAll('figure,.pager,.narrow').forEach(e=>e.remove())
+ node.querySelectorAll('figure,.pager,.narrow,.mathJump,.connections,.back').forEach(e=>e.remove())
  node.querySelectorAll('.katex').forEach(e=>e.replaceWith(' '+e.querySelector('annotation').textContent+' '))
- const ref=p.querySelector('.meta span').textContent
+ const ref=page.classList.contains('addition')?'':p.querySelector('.meta span').textContent
  const numbers=[...ref.matchAll(/(\d+)\.(\d+)–\1\.(\d+)/g)].flatMap(([,ch,a,b])=>
    Array.from({length:Number(b)-Number(a)+1},(_,n)=>ch+'.'+(n+Number(a))))
- return {id:p.id||page.id, equations:[...(ref.match(/\d+\.\d+/g)||[]),...numbers],title:links[j+1].textContent.slice(0,2)+'　'+p.querySelector('h2').textContent,
-  text:node.textContent.replace(/\s+/g,' ').trim()+' '+(p.id?(glossary[p.id]||''):terms[j+1])+' '+numbers.join(' ')}
+ return {id:p.id||page.id, equations:[...(ref.match(/\d+\.\d+/g)||[]),...numbers],title:links[j+1].querySelector('b').textContent+'　'+p.querySelector('h2').textContent,
+  text:node.textContent.replace(/\s+/g,' ').trim()+' '+(p.id?(glossary[p.id]||''):(terms[j+1]||''))+' '+numbers.join(' ')}
 }))
 function results(){
  const q=query.value.trim().toLowerCase().replace(/^式\s*(?=\d)/,'')
  const hits=$('#hits')
  hits.replaceChildren()
- for(const ch of records){
+ const titleHit=ch=>Number(ch.title.toLowerCase().includes(q))
+ const ordered=q?[...records].sort((a,b)=>titleHit(b)-titleHit(a)):records
+ for(const ch of ordered){
   const isNumber=/^\d+\.\d+$/.test(q)
   if(isNumber&&!ch.equations.includes(q))continue
   const i=ch.text.toLowerCase().indexOf(q)
