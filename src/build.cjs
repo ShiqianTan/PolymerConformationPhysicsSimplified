@@ -30,9 +30,10 @@ const notes = read('推导.md').trim().split(/\n## /).slice(1).map(chunk=>{
  if (!ref || !chapters[+chapter-1]) throw Error('Invalid note: '+header)
  return {chapter:+chapter,title,ref,lines}
 })
+const atlas=require('./atlas.cjs')(read('图谱.md'))
 let pageNo=2, indexRows=''
-const pageFooter = (i,number) =>
- '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#steps">推导索引</a>　 /　'+names[i-1]+'<b>'+number+'</b></footer>'
+const pageFooter = (i,number,id='ch'+i) =>
+ '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#steps">推导索引</a>　 /　'+names[i-1]+atlas.badge(id)+'<b>'+number+'</b></footer>'
 function noteBody(lines) {
  return lines.map(l=>{
   if(l.startsWith('### '))return '<h3>'+md(l.slice(4))+'</h3>'
@@ -52,9 +53,15 @@ function renderNotes(i) {
   links+='<a href="#'+id+'">'+head+'</a>'
   const eq=ref.split(' · ').find(s=>s.startsWith('式 '))||'教学延伸'
   indexRows+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
+  // Keep the introductory argument and its displayed equations together.
+  const text=noteBody(lines)
+  let cut=text.indexOf('<h3>',text.indexOf('<h3>')+4)
+  if(cut<0)cut=text.indexOf('<blockquote>')
+  if(cut<0)cut=text.length
+  const enriched=text.slice(0,cut)+atlas.inline(id)+text.slice(cut)
   articles+='<article class="sheet dive" id="'+id+'"><div class="body">'+
     '<div class="meta"><em>逐步推导　'+label+'</em><span>'+ref+'</span></div>'+
-    '<h2>'+title+'</h2>'+noteBody(lines)+illustrate(id)+'</div>'+pageFooter(i,pageNo)+
+    '<h2>'+title+'</h2>'+enriched+illustrate(id)+'</div>'+pageFooter(i,pageNo,id)+
     '<a class="back screen" href="#ch'+i+'">↑ 返回第 '+num(i)+' 讲</a></article>'
  }
  return {links:'<div class="subnav screen"><b>本讲推导</b>'+links+'</div>',articles}
@@ -83,6 +90,7 @@ chapters.forEach((ch,j)=>{
   else if(l.startsWith('$$'))out+=equation(l.slice(2,-2))
   else out+='<p>'+md(l)+'</p>'
  })
+ out=out.replace('</figure>',()=>'</figure>'+atlas.inline('ch'+i))
  out=out.replace('</h2>','</h2>'+more.links)
  out+='</div>'+pageFooter(i,overview)+'</article>'+more.articles
  const prev=i===1?'#top':'#ch'+(i-1)
@@ -90,14 +98,14 @@ chapters.forEach((ch,j)=>{
  out+='<div class="pager screen"><a href="'+prev+'">←　'+(names[j-1]||'全书目录')+'</a><a href="'+next+'">'+(names[j+1]||'数学工具箱')+'　→</a></div>'
  main+=out+'</div></section>'
 })
-const extra=require('./appendix.cjs')({read,md,equation,start:pageNo})
+const extra=require('./appendix.cjs')({read,md,equation,atlas,start:pageNo})
 for(const [id,links] of Object.entries(extra.jumps)){
  const anchor='id="'+id+'"><div class="body">'
  const end=main.indexOf('</h2>',main.indexOf(anchor))+5
  main=main.slice(0,end)+'<div class="mathJump screen">'+links+'</div>'+main.slice(end)
 }
-menu+=extra.menu
-main+=extra.main
+menu+=extra.menu+atlas.menu
+main+=extra.main+atlas.main
 const source=head.trim().split('\n').pop().replace(/\[([^\]]+)\]\(([^)]+)\)/,'<a href="$2">$1</a>').replace('所附论文','原文')
 let art='<svg viewBox="0 0 680 198" aria-label="等长的三条链，每条都由同样的 120 步组成，端点位置各不相同">'
 for(let [i,seed] of [11,31,156].entries()){
@@ -114,16 +122,16 @@ for(let [i,seed] of [11,31,156].entries()){
 art+='</svg>'
 const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
 const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
-let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 55</a>　　 <a href="#quick">公式和概念速查 · 66</a>　　 <a href="#advanced">进阶专题 · 72</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 55</a>　　 <a href="#quick">公式和概念速查 · 66</a>　　 <a href="#advanced">进阶专题 · 72</a>　　 <a href="#space">构象图谱 · 93</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
 const indexTitle='<h2>逐步推导索引</h2><p>左侧编号对应讲次与专题，右侧为原文相关式号和本书页码。点击标题即可跳转。</p>'
 const index='<div class="steps">'+indexRows+'</div>'
 printCover+='<div id="steps" class="page paper">'+indexTitle+index+'</div>'
-const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+read('ui.js')
+const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+['spatial.js','visual-math.js','camera.js','ui.js'].map(read).join('\n')
 const content={
   repo,menu,source,credit,toc,main,printCover,js,index,count:notes.length,
   route:[1,2,3,6,8,9].map(i=>'<a href="#ch'+i+'">'+num(i)+' '+names[i-1]+'</a>').join(' → '),
   licenses:read('../LICENSE.md')+'\nKaTeX '+katex.version+'\n'+read('KaTeX-LICENSE.txt'),
-  css:css+'\n'+read('style.css')+'\n'+read('reader.css')+'\n'+read('appendix.css')+'\n'+read('advanced.css')
+  css:css+'\n'+read('style.css')+'\n'+read('reader.css')+'\n'+read('appendix.css')+'\n'+read('advanced.css')+'\n'+read('atlas.css')
 }
 const html=read('reader.html').replace(/{{(\w+)}}/g,(_,key)=>content[key])
 fs.mkdirSync('../docs',{recursive:true})

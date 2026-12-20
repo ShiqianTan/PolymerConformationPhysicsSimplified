@@ -43,7 +43,7 @@
 }
 @media print{
  #ch16 .sheet:last-of-type{break-after:page}
- #adv20 .sheet:last-of-type{break-after:auto}
+ #space .sheet:last-of-type{break-after:auto}
  .topic{margin-top:16px}
  .topic>a small{font-size:14px;color:var(--fire)}
  .lesson{font-size:14.6px;line-height:1.55}

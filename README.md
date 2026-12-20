@@ -6,7 +6,23 @@
 
 一条有 100 节的自由连接链，每节长 1 纳米。把它拉直有 100 纳米。松手后，为什么两端的典型距离只有 10 纳米？
 
-《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 16 讲、36 个逐步推导专题、10 节数学小课、30 条图解速查和 20 个进阶专题。全书配有 46 个滑块实验、6 张补充曲线图和 46 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 16 讲、36 个逐步推导专题、10 节数学小课、30 条图解速查和 20 个进阶专题。全书配有 90 个不同的滑块实验（其中 28 个支持三维交互）、6 张补充曲线图和 46 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+
+## [构象与物理图谱](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#space)
+
+16 讲正文、36 个详细推导和 20 个进阶专题都可就地做实验。图谱汇集了其中 28 个三维场景和 16 张交互图表。同一实验在不同章节出现时只计一次。
+
+| 先猜一猜 | 动手验证 |
+| --- | --- |
+| 两端在屏幕上重合，链就闭合了吗？ | 在[末端向量](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s01)中点「沿 R 看」，对照投影和真实距离。再看[高斯环](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s19)如何满足闭合条件。 |
+| 质心一定落在链上吗？ | 在[质心与节点](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s02)中逐点量距离，再把[三条主轴](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s03)的半长平方相加。 |
+| 改变链的连接方式会怎样？ | 保持总步数不变，改变[星形链](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s04)的臂数。旋转[两个环](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s20)，分辨投影交叉和真实套连。 |
+| 空间约束改变了哪些自由度？ | 对比[狭缝](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s13)和[圆管](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s14)，再看[两个接触约束](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s23)如何关联不同链段。 |
+| 为什么相同均值不代表相同构象？ | 比较[两条等长链](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s44)，再调整[概率分布](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s40)两侧的权重，观察方差。 |
+
+用鼠标或手指拖动三维图。键盘聚焦图像后，用方向键旋转，加减键缩放，Home 恢复视角。旋转时构象不变。各图会自动缩放，跨图比较长度请看标尺。珠子和连杆的粗细只用于辨识。请区分模型抽样、几何示意和统计平均，图下注明了各自的假设。
+
+离线 HTML 保留全部交互。PDF 第 93–114 页收录默认视角和读数，可从相关页脚的图号跳转，再通过图旁的章节链接返回。
 
 ## [数学工具箱 · Mathematical Toolbox](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#toolbox)
 
@@ -45,7 +61,7 @@ PDF 第 72 页为索引，73–92 页为专题。点击每节末尾的数学工�
 
 [36 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
 
-每讲先读概览和自测，再按需进入推导。92 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
+每讲先读概览和自测，再按需进入推导。114 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
 
 - 刚接触构象统计，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。
 - 学过微积分，可以跟着算[固定一端后的链段密度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-3)或[拉伸涨落与响应](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch6-2)。
@@ -84,6 +100,7 @@ npm test
 - [详细推导](src/推导.md) 每节首行依次写讲号、标题、原文位置。每个专题占一页。已有专题的顺序决定链接，请将同讲新增专题放在该讲末尾。补充曲线图见 [plots.cjs](src/plots.cjs)。
 - [数学工具箱](src/数学工具箱.md) 每组配两个实验。滑块参数、数值计算和图形见 [labs.js](src/labs.js)。[速查条目](src/公式速查.md) 的标题行依次写名称、关联锚点和检索关键词。两份附录由 [appendix.cjs](src/appendix.cjs) 排版。
 - [进阶讲义](src/进阶专题.md) 的标题行给出问题、短标题、原文式号、数学工具和正文锚点。各图的控制项与物理计算见 [advanced.js](src/advanced.js)。[concepts.cjs](src/concepts.cjs) 生成速查示意图。新增条目时注意检查索引、图的顺序与打印页码。
+- [图谱书稿](src/图谱.md) 列出模型、参数、适用范围和嵌入位置。新增条目请追加到末尾，以保留原图号。[三维坐标与测量](src/spatial.js)、[视角与遮挡](src/camera.js)、[定量图表](src/visual-math.js) 在构建时与浏览器中共用。[图谱检查](src/check-views.cjs) 核对嵌入位置、几何约束与抽样统计。
 - [图形代码](src/figures.js) 负责 SVG 和模拟数据。[阅读器模板](src/reader.html) 配合 [脚本](src/ui.js)、[正文与打印样式](src/style.css) 及 [屏幕样式](src/reader.css) 工作。
 - [构建脚本](src/build.cjs) 生成根目录的本地预览及 `docs/index.html`。阅读器借鉴 [mdBook 的分章阅读设计](https://rust-lang.github.io/mdBook/guide/reading.html)，采用独立 HTML 模板和原生 JavaScript。
 - 书稿改动后，从首页用 Chrome 打印为 A4 PDF，选择无边距、100% 缩放、背景图形，关闭浏览器页眉页脚。核对公式与分页，更新 `docs/book.pdf`。打印时答案会自动展开。

@@ -99,7 +99,7 @@ function show(){
  if(page?.id==='quick'){filter.value='';filterRefs()}
  if(current){
   store('last',current)
-  store('anchor',target?.matches('.dive,.lesson,.sheetRef')?id:page.id)
+  store('anchor',target?.matches('.dive,.lesson,.sheetRef,.plate,.instrument')?id:page.id)
  }
  const last=Number(store('last'))
  if(pages[last]&&last){
@@ -112,12 +112,13 @@ function show(){
  const active=links[current]
  if(active.offsetTop<menu.scrollTop||active.offsetTop+active.offsetHeight>menu.scrollTop+menu.clientHeight)
    menu.scrollTop=active.offsetTop-menu.clientHeight/2
- if(target?.matches('.dive,.lesson,.sheetRef,#outline'))target.scrollIntoView()
+ if(target?.matches('.dive,.lesson,.sheetRef,.plate,.instrument,#outline'))target.scrollIntoView()
  else window.scrollTo(0,0)
  progress()
 }
 history.scrollRestoration='manual'
 show()
+bindViews()
 window.addEventListener('hashchange',show)
 window.addEventListener('scroll',progress,{passive:true})
 window.addEventListener('resize',progress)
@@ -135,7 +136,7 @@ const glossary={
 const records=pages.slice(1).flatMap((page,j)=>Array.from(page.querySelectorAll('article'),p=>{
  const node=p.querySelector('.body').cloneNode(true)
  node.querySelector('.subnav')?.remove()
- node.querySelectorAll('figure,.pager,.narrow,.mathJump,.connections,.back').forEach(e=>e.remove())
+ node.querySelectorAll('.instrument.screen,.camera,.instCommands,figure,.pager,.narrow,.mathJump,.connections,.back').forEach(e=>e.remove())
  node.querySelectorAll('.katex').forEach(e=>e.replaceWith(' '+e.querySelector('annotation').textContent+' '))
  const ref=page.classList.contains('addition')&&!p.classList.contains('deep')?'':p.querySelector('.meta span').textContent
  const numbers=[...ref.matchAll(/(\d+)\.(\d+)–\1\.(\d+)/g)].flatMap(([,ch,a,b])=>

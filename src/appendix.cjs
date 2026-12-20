@@ -1,7 +1,7 @@
 const advanced=require('./advanced.js'),concept=require('./concepts.cjs')
 
 // Each pair connects one mathematical tool to two physical problems.
-module.exports=({read,md,equation,start})=>{
+module.exports=({read,md,equation,atlas,start})=>{
  const groups=file=>read(file+'.md').trim().split(/\n## /).slice(1).map(chunk=>{
   const [heading,...items]=chunk.trim().split(/\n### /)
   const [title,intro]=heading.trim().split('\n')
@@ -16,9 +16,9 @@ module.exports=({read,md,equation,start})=>{
  const route=(prev,next)=>'<div class="pager screen">'+link(prev[0],'←　'+prev[1])+link(next[0],next[1]+'　→')+'</div>'
  const page=(id,content,prev,next)=>'<section class="page addition" id="'+id+'"><div class="inner">'+content+route(prev,next)+'</div></section>'
  let n=start
- const sheet=(id,cls,tag,english,title,body)=>
+ const sheet=(id,cls,tag,english,title,body,dest=id)=>
   '<article class="sheet '+cls+'"'+(id?' id="'+id+'"':'')+'><div class="body"><div class="meta"><em>'+tag+'</em><span>'+english+'</span></div><h2>'+title+'</h2>'+body+
-  '</div><footer>'+link('paper','↑　全书目录')+'　 /　'+link('toolbox','数学工具箱')+'　 /　'+link('quick','公式和概念速查')+'<b>'+(++n)+'</b></footer></article>'
+  '</div><footer>'+link('paper','↑　全书目录')+'　 /　'+link('toolbox','数学工具箱')+'　 /　'+link('quick','公式和概念速查')+atlas.badge(dest)+'<b>'+(++n)+'</b></footer></article>'
  const names=[['ch16','第 16 讲'],['toolbox','数学工具箱'],...tools.map(({fields},j)=>['math'+(j+1),fields[0]]),['quick','公式和概念速查'],['top','全书目录']]
  let menu='<small>附录　学习与查阅</small>'+names.slice(1,-1).map(([id,name],j)=>link(id,'<b>'+(j===0?'M':j<=tools.length?'M'+j:'R')+'</b>'+name)).join('')
  const jumps={}
@@ -59,7 +59,7 @@ module.exports=({read,md,equation,start})=>{
    const target=targets[j]
    const tag=link('toolbox','数学工具箱')+'　/　M'+(i+1)+'.'+(j+1)+'　'+name
    const back='<div class="connections">'+link(target,'联系正文 · '+chapter(target))+'　'+link(j?'toolbox':id+'-2',j?'返回工具箱 ↑':'下一个实验 ↓')+'</div>'
-   return sheet(j?id+'-2':'','lesson',tag,en,q,lines.map(l=>render(l,2*i+j+1)).join('')+back)
+   return sheet(j?id+'-2':'','lesson',tag,en,q,lines.map(l=>render(l,2*i+j+1)).join('')+(id==='math5'&&j?atlas.inline('math5-2'):'')+back)
   }).join('')
   main+=page(id,sheets,names[i+1],names[i+3])
  })
@@ -93,9 +93,9 @@ module.exports=({read,md,equation,start})=>{
   const k=Number(tool[4])-1
   const mathLabel=chapter(tool)+'　'+tools[k].fields[0]
   const back='<div class="connections">'+link(tool,mathLabel)+link(ch,chapter(ch))+link('advanced','进阶索引 ↑')+'</div>'
-  const body=lines.map(l=>render(l.replace(/^### /,'#### '),j+1,true)).join('').replace('Kompaniets 与 Panzer',kp)+back
+  const body=lines.map(l=>render(l.replace(/^### /,'#### '),j+1,true)).join('').replace('Kompaniets 与 Panzer',kp)+atlas.inline(id)+back
   const tag=link('advanced','进阶专题')+'　/　'+code
-  main+=page(id,sheet('','lesson deep',tag,'原文式 '+ref,title,body),entries[j-1]||indexId,entries[j+1]||names.at(-1))
+  main+=page(id,sheet('','lesson deep',tag,'原文式 '+ref,title,body,id),entries[j-1]||indexId,entries[j+1]||['space','构象与物理图谱'])
   jumps[ch]=(jumps[ch]||'')+link(id,code+'　'+title)
   const target='id="'+tool+'"'
   const offset=main.indexOf('class="connections"',main.indexOf(target))
