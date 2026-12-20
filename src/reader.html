@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一条链有多大？ · 高分子构象物理</title>
+<meta name="description" content="高分子构象物理中文开源电子书。从随机步行到相分离，用 16 个问题、交互实验和推导理解高分子链。">
+<meta name="author" content="ShiqianTan">
+<!-- {{licenses}} -->
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 25C23 33 31 13 16 14S11 32 24 23S29 1 15 7L6 13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="4" cy="25" r="3" fill="#d56439"/><circle cx="6" cy="13" r="3" fill="currentColor"/></svg>高分子构象物理</a>
+  <button id="toggle" aria-expanded="false" aria-controls="menu">目录</button>
+  <button id="find" aria-label="搜索全书"><span aria-hidden="true">⌕</span> 搜索 <kbd>/</kbd></button>
+  <button id="size" title="切换字号" aria-label="切换字号">Aa</button>
+  <a class="github" href="{{repo}}">GitHub ↗</a>
+  <i></i>
+</header>
+<div class="frame">
+<nav id="menu" aria-label="全书目录"><a href="#top">导读与目录</a>{{menu}}</nav>
+<main>
+<section class="page cover screen" id="top">
+<div class="jacket">
+  <div class="jacket-copy">
+    <small>POLYMER CONFORMATION</small>
+    <h1>一条链有多大<span>？</span></h1>
+    <div>从随机步行到相分离</div>
+    <p>ShiqianTan　 /　互动电子书</p>
+  </div>
+  <svg viewBox="0 0 330 300" role="img" aria-label="一条弯曲的链与连接两端的末端距向量">
+    <defs>
+      <linearGradient id="poly" x1="0" x2="1" y1="1" y2="0">
+        <stop stop-color="#65cfbe"/><stop offset=".55" stop-color="#e1ffe6"/><stop offset="1" stop-color="#89c7ed"/>
+      </linearGradient>
+      <path id="coil" d="M42 223C30 166 112 174 120 210S105 277 76 245S83 132 151 153S260 229 209 245S158 142 214 154S309 130 265 100S144 26 132 72S191 138 193 75S107 9 80 70S152 171 195 129S85 83 60 126S87 196 149 190S300 159 283 216S180 232 186 166S294 104 269 49"/>
+    </defs>
+    <g fill="none" stroke-linecap="round">
+      <use href="#coil" stroke="#062e3b" stroke-width="9" transform="translate(1 4)"/>
+      <use href="#coil" stroke="url(#poly)" stroke-width="5"/>
+      <use href="#coil" stroke="#083744" stroke-width="1.5" stroke-dasharray="1 10"/>
+      <path d="M42 223L269 49" stroke="#ffaf70" stroke-width="2.5" stroke-dasharray="6 6"/>
+    </g>
+    <g fill="#ffae6f" stroke="#163e47" stroke-width="2"><circle cx="42" cy="223" r="7"/><circle cx="269" cy="49" r="7"/></g>
+    <text x="129" y="139" fill="#ffbd88" font-family="Georgia,serif" font-size="24" font-style="italic">R</text>
+  </svg>
+</div>
+<p class="lead">一条有 100 节的链，每节长 1 纳米。把它拉直有 100 纳米，松手后，两端通常只隔多远？</p>
+<p>动手改变链长、拉力和溶剂条件。每讲先看图，再推导公式，最后用一道自测检验理解。</p>
+<div class="actions">
+  <a id="read" href="#ch1">开始阅读　→</a>
+  <a href="book.pdf" download class="pdf">下载 PDF ↓</a>
+  <a href="index.html" download="polymer-book.html" class="offline">离线网页版 ↓</a>
+</div>
+<div class="guide"><b>初读路线</b>　{{route}}<br><b>数学准备</b>　向量、概率和一元微积分。⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。</div>
+<h2 class="contents">全书目录 <small>四篇　/　十六讲</small></h2>
+<div class="toc">{{toc}}</div>
+<div class="cite"><h3>原文与许可</h3>{{source}}<p>{{credit}}</p></div>
+</section>
+{{printCover}}
+{{main}}
+<div class="colophon screen">
+  <a class="pdf" href="book.pdf">PDF 版</a>　·　<a href="{{repo}}/issues">反馈与勘误</a>　·　<a href="{{repo}}">GitHub ↗</a>
+  <button type="button" onclick="print()">打印全书</button>
+</div>
+</main>
+</div>
+<dialog id="search" aria-label="全书检索">
+  <div class="query"><input id="query" type="search" aria-label="搜索关键词" placeholder="输入中文、英文或公式号" autocomplete="off"><button id="close">关闭</button></div>
+  <div id="hits" aria-live="polite"></div>
+</dialog>
+<script>{{js}}</script>
+</body>
+</html>

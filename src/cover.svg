@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-label="一条链有多大？从随机步行到相分离">
+<rect width="900" height="260" rx="5" fill="#113c46"/>
+<g font-family="system-ui, sans-serif" fill="#f6f6e9">
+<text x="53" y="54" fill="#9fe3ce" font-size="14" letter-spacing="3">POLYMER CONFORMATION</text>
+<text x="50" y="131" font-family="serif" font-size="56" font-weight="bold">一条链有多大<tspan fill="#ffae6f">？</tspan></text>
+<text x="53" y="185" font-size="23" letter-spacing="3">从随机步行到相分离</text>
+<text x="53" y="226" font-size="15" fill="#bddcd6">ShiqianTan　 /　互动电子书</text>
+</g>
+<g transform="translate(575 0) scale(.88)"><defs>
+      <linearGradient id="poly" x1="0" x2="1" y1="1" y2="0">
+        <stop stop-color="#65cfbe"/><stop offset=".55" stop-color="#e1ffe6"/><stop offset="1" stop-color="#89c7ed"/>
+      </linearGradient>
+      <path id="coil" d="M42 223C30 166 112 174 120 210S105 277 76 245S83 132 151 153S260 229 209 245S158 142 214 154S309 130 265 100S144 26 132 72S191 138 193 75S107 9 80 70S152 171 195 129S85 83 60 126S87 196 149 190S300 159 283 216S180 232 186 166S294 104 269 49"/>
+    </defs>
+    <g fill="none" stroke-linecap="round">
+      <use href="#coil" stroke="#062e3b" stroke-width="9" transform="translate(1 4)"/>
+      <use href="#coil" stroke="url(#poly)" stroke-width="5"/>
+      <use href="#coil" stroke="#083744" stroke-width="1.5" stroke-dasharray="1 10"/>
+      <path d="M42 223L269 49" stroke="#ffaf70" stroke-width="2.5" stroke-dasharray="6 6"/>
+    </g>
+    <g fill="#ffae6f" stroke="#163e47" stroke-width="2"><circle cx="42" cy="223" r="7"/><circle cx="269" cy="49" r="7"/></g>
+    <text x="129" y="139" fill="#ffbd88" font-family="Georgia,serif" font-size="24" font-style="italic">R</text>
+  </g></svg>

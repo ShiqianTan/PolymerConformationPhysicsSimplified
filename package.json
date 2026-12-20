@@ -1,0 +1,12 @@
+{
+  "name": "polymer-conformation-physics-simplified",
+  "version": "1.0.0",
+  "private": true,
+  "description": "一条链有多大？高分子构象物理互动电子书",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "scripts": {
+    "build": "node src/build.cjs",
+    "test": "node src/check.cjs"
+  },
+  "dependencies": { "katex": "0.16.47" }
+}

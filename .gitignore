@@ -1,0 +1,9 @@
+# 本地原始论文和资料不随书分发
+/*.pdf
+/output/
+/tmp/
+/index.html
+node_modules/
+.DS_Store
+*.log
+.env*

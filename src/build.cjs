@@ -1,0 +1,77 @@
+const fs=require('node:fs'),path=require('node:path')
+process.chdir(__dirname)
+const read=x=>fs.readFileSync(x,'utf8'),{draw,controls}=require('./figures.js')
+const dir=process.env.KATEX_DIR||path.dirname(require.resolve('katex'))
+const katex=require(path.resolve(dir,'katex.min.js'))
+const css=read(dir+'/katex.min.css').replace(/src:url\(fonts\/([^)]*woff2)\)[^}]+/g,(_,font)=>'src:url(data:font/woff2;base64,'+fs.readFileSync(dir+'/fonts/'+font).toString('base64')+') format("woff2")')
+const math=(tex,displayMode=false)=>katex.renderToString(tex,{displayMode,throwOnError:true})
+const md=s=>s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\$([^$]+?)\$/g,(_,tex)=>math(tex))
+function equation(t){
+ let rows=t.split(/,\\q(?:q)?uad\s*/)
+ if(t.startsWith('\\frac{\\langle R^2'))rows=t.split(/(?=\\xrightarrow)/)
+ if(t.startsWith('\\langle R^2\\rangle=2\\int'))rows=t.split(/(?==2L)/)
+ if(t.startsWith('R_g^2='))rows=t.split(/(?==\\frac{1}{2M)/)
+ if(t.startsWith('\\langle R_g^2\\rangle=\\frac{b^2}{M'))rows=t.split(/(?==\\frac{b\^2}\(M)/)
+ if(t.startsWith('g(\\phi)'))rows=t.split(/(?=\+\\chi)/)
+ if(t.startsWith('F(\\mathbf R)'))rows=t.split(/(?==\\frac{3k_BT)/)
+ if(t.startsWith('\\frac{B(2s)'))rows=t.split(/(?=\\propto)/)
+ return '<div class="eq">'+(rows.length===1?math(t,true):'<div class="wide">'+math(t,true)+'</div><div class="narrow">'+rows.map(u=>math(u,true)).join('')+'</div>')+'</div>'
+}
+const num=i=>('0'+i).slice(-2)
+const [head,...chapters]=read('讲义.md').trim().split(/\n## /)
+const parts=['单链的尺寸与形状','拉伸、限域与溶剂','浓度与拓扑','混合与相变']
+const group=i=>i<=5?0:i<=10?1:i<=13?2:3
+const names=chapters.map(ch=>ch.split('\n')[1].slice(1).split(' | ')[0])
+let menu='',toc='',main=''
+chapters.forEach((ch,j)=>{
+ const i=j+1,[title,info,...lines]=ch.trim().split('\n').filter(Boolean)
+ const [name,ref]=info.slice(1,-1).split(' | '),link='<a href="#ch'+i+'"><b>'+num(i)+'</b>'+name+'</a>'
+ if([1,6,11,14].includes(i))menu+='<small>'+['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][group(i)]+'　'+parts[group(i)]+'</small>'
+ menu+=link
+ toc+=link.replace(name+'</a>',title+'</a>')
+ let out='<section class="page" id="ch'+i+'"><div class="inner"><div class="meta"><em>'+num(i)+'　'+name+'</em><span>'+ref+'</span></div><h2>'+title+'</h2>'
+ lines.forEach(l=>{
+  if(l.startsWith('### '))out+='<h3>'+l.slice(4)+'</h3>'
+  else if(l.startsWith('<!--')){
+   let [lab,min,max,step,v]=controls[i]
+   out+='<figure data-i="'+i+'"><div class="diagram">'+draw(i,v)+'</div><div class="control"><label for="slider'+i+'">'+lab+'　<b>'+v+'</b></label><input id="slider'+i+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'+([1,5].includes(i)?'<button>'+(i===1?'换个构象':'切换纵轴')+'</button>':'')+'</div>'
+  }else if(l.startsWith('**参考'))out+='<details><summary>查看答案</summary><div>'+md(l.slice(8))+'</div></details></aside>'
+  else if(l.startsWith('**想'))out+='<aside>'+md(l)
+  else if(l.startsWith('*'))out+='<figcaption>'+md(l.slice(1,-1))+'</figcaption></figure>'
+  else if(l.startsWith('>'))out+='<blockquote>'+md(l.slice(2))+'</blockquote>'
+  else if(l.startsWith('$$'))out+=equation(l.slice(2,-2))
+  else out+='<p>'+md(l)+'</p>'
+ })
+ const prev=i===1?'#top':'#ch'+(i-1)
+ const next=i===chapters.length?'#top':'#ch'+(i+1)
+ out+='<div class="pager screen"><a href="'+prev+'">←　'+(names[j-1]||'全书目录')+'</a><a href="'+next+'">'+(names[j+1]||'回到目录')+'　→</a></div>'
+ main+=out+'</div><footer><a href="#paper">↑　高分子构象选读</a>　 /　'+parts[group(i)]+'<b>'+num(i)+'　 /　16</b></footer></section>'
+})
+const source=head.trim().split('\n').pop().replace(/\[([^\]]+)\]\(([^)]+)\)/,'<a href="$2">$1</a>').replace('所附论文','原文')
+let art='<svg viewBox="0 0 680 198" aria-label="等长的三条链，每条都由同样的 120 步组成，端点位置各不相同">'
+for(let [i,seed] of [11,31,156].entries()){
+ let random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ let x=0,y=0,pts=[[0,0]]
+ for(let j=0;j<120;j++){let a=random()*Math.PI*2;x+=Math.cos(a);y+=Math.sin(a);pts.push([x,y])}
+ let bounds=j=>{let a=pts.map(p=>p[j]),max=Math.max(...a),min=Math.min(...a);return [(max+min)/2,max-min]}
+ let [cx,w]=bounds(0),[cy,h]=bounds(1),k=Math.min(175/w,146/h)
+ let a=pts.map(([x,y])=>[(110+i*230+(x-cx)*k).toFixed(1),(87+(y-cy)*k).toFixed(1)])
+ art+='<path d="M'+a.join('L')+'" fill="none" stroke="#007871" stroke-width="2.3" stroke-linejoin="round"/><path d="M'+a[0]+'L'+a.at(-1)+'" stroke="#bc4d24" stroke-width="2" stroke-dasharray="4 3"/>'
+ for(let p of [a[0],a.at(-1)])art+='<circle cx="'+p[0]+'" cy="'+p[1]+'" fill="#bc4d24" r="4"/>'
+ art+='<text x="'+(110+i*230)+'" y="188" font-size="14" text-anchor="middle" fill="#193c54">R / b = '+Math.hypot(x,y).toFixed(1)+'</text>'
+}
+art+='</svg>'
+const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
+const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　先看图、猜结果，再跟着公式推一遍。浅绿色框总结物理图像，每讲末尾都有自测。<br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。</div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+const js=read('figures.js').split('module.exports')[0]+read('ui.js')
+const content={
+  repo,menu,source,credit,toc,main,printCover,js,
+  route:[1,2,3,6,8,9].map(i=>'<a href="#ch'+i+'">'+num(i)+' '+names[i-1]+'</a>').join(' → '),
+  licenses:read('../LICENSE.md')+'\nKaTeX '+katex.version+'\n'+read('KaTeX-LICENSE.txt'),
+  css:css+'\n'+read('style.css')+'\n'+read('reader.css')
+}
+const html=read('reader.html').replace(/{{(\w+)}}/g,(_,key)=>content[key])
+fs.mkdirSync('../docs',{recursive:true})
+for(const target of ['../docs/index.html','../index.html'])fs.writeFileSync(target,html)
+

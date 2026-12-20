@@ -1,0 +1,48 @@
+# PolymerConformationPhysicsSimplified
+
+[![一条链有多大？从随机步行到相分离](src/cover.svg)](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/)
+
+**[在线阅读](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/)**　·　[下载 PDF](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/book.pdf)　·　[下载离线 HTML](https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified/raw/refs/heads/main/docs/index.html)　·　[反馈与勘误](https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified/issues)
+
+一条有 100 节的自由连接链，每节长 1 纳米。把它拉直有 100 纳米。松手后，为什么两端的典型距离只有 10 纳米？
+
+《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书用 16 个问题串起 16 张交互图和 16 道自测。只需了解向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+
+## 从一个实验开始
+
+打开[随机步行](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1)，把步数从 100 调到 400。先猜末端距会变几倍，再比较一次随机步行、2,000 条模拟链的均方根和理论预测。点击「换个构象」，看看哪一个读数发生了变化。
+
+## 全书目录
+
+| 篇 | 章节 |
+| --- | --- |
+| Ⅰ　单链的尺寸与形状 | [01 随机步行](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1) · [02 回转半径](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2) · [03 高斯分布](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3) · [04 方向记忆](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4) · [05 单链散射](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch5) |
+| Ⅱ　拉伸、限域与溶剂 | [06 熵弹性](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch6) · [07 狭缝限域](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch7) · [08 Flory 估算](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch8) · [09 Θ 条件与塌缩](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch9) · [10 拉伸团块](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch10) |
+| Ⅲ　浓度与拓扑 | [11 半稀溶液](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch11) · [12 熔体修正](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch12) · [13 环与拓扑](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch13) |
+| Ⅳ　混合与相变 | [14 混合与临界点](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch14) · [15 液滴与形核](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch15) · [16 分子个性](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch16) |
+
+左右方向键翻页，按 `/` 检索中文、英文关键词和原文公式号。使用 `Aa` 切换字号。浏览器在本地记住上次打开的章节。复制地址栏里的章节链接即可分享。离线阅读请把 HTML 文件保存后用浏览器打开，所有图形、公式和字体都已内嵌。
+
+## 书稿与原文
+
+本书选读 Zhen-Gang Wang 的 [50th Anniversary Perspective: Polymer Conformation—A Pedagogical Review](https://doi.org/10.1021/acs.macromol.7b01518)（Macromolecules，2017），用独立推导和原创示意图讲解关键结果。各讲列出原文节号、公式号和所用 PDF 的顺序页码。不同排版版本请优先按公式号查找。第 16 讲中的两态模型为教学延伸。仓库不含原论文。
+
+## 编辑与构建
+
+安装 Node.js 22 或更新版本，在仓库根目录运行以下命令。
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm test
+```
+
+- [Markdown 书稿](src/讲义.md) 保存中文讲解与 LaTeX 公式。每段或每个独立公式占一行，保留各讲标题、插图标记和自测格式。
+- [图形代码](src/figures.js) 负责 SVG 和模拟数据。[阅读器模板](src/reader.html) 配合 [脚本](src/ui.js)、[正文与打印样式](src/style.css) 及 [屏幕样式](src/reader.css) 工作。
+- [构建脚本](src/build.cjs) 生成根目录的本地预览及 `docs/index.html`。阅读器借鉴 [mdBook 的分章阅读设计](https://rust-lang.github.io/mdBook/guide/reading.html)，采用独立 HTML 模板和原生 JavaScript。
+- 书稿改动后，从首页用 Chrome 打印为 A4 PDF，选择无边距、100% 缩放、背景图形，关闭浏览器页眉页脚。核对公式与分页，更新 `docs/book.pdf`。打印时答案会自动展开。
+- GitHub Pages 的发布源为 `main` 分支的 `/docs`。修改源码后请一并提交对应生成文件。欢迎通过 Issue 或 Pull Request 补充勘误、算例和教学图，请注明章节和推导依据。
+
+## 许可
+
+正文和原创插图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码采用 [MIT](LICENSE.md)。署名、改编及第三方素材范围见[许可说明](LICENSE.md)。数学排版使用 [KaTeX](src/KaTeX-LICENSE.txt)。

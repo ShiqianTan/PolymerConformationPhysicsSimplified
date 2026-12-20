@@ -1,0 +1,100 @@
+@media screen {
+  .paper,.reading .page:not(.current){display:none}
+  body{background:#fcfcf9}
+  header{height:60px;padding:0 max(4%,(100% - 1120px)/2);gap:18px}
+  header button,.colophon button{border:0;background:transparent;padding:5px 8px}
+  .brand{display:flex;align-items:center;gap:9px;color:var(--navy);font-size:17px}
+  .brand svg{width:34px;color:var(--sea)}
+  .brand:hover,.pager a:hover,.actions a:hover,nav a:hover{text-decoration:none}
+  header .github{margin:0 0 0 5px;font-size:14px}
+  #find{background:#f0f4f1;padding:3px 12px;font-weight:500}
+  #find span{font:24px Georgia;vertical-align:middle}
+  kbd{border:1px solid var(--edge);display:inline-block;margin-left:27px;border-radius:4px;padding:0 5px;background:white}
+  #size{font:600 18px Georgia}
+  .frame{max-width:1160px;grid-template-columns:222px minmax(0,842px);gap:56px}
+  nav{top:60px;border-right:1px solid var(--edge);padding:22px 19px 32px 0;scrollbar-width:thin;letter-spacing:.02em}
+  nav small{color:#637471;margin:18px 0 5px 9px;letter-spacing:.08em}
+  nav a{line-height:1.72;padding:4px 10px}
+  nav a:hover,.pager a:hover,#hits a:hover{background:#eaf3ef}
+  nav a.active{background:#ddecE7}
+  .page{background:transparent;border:0;margin:32px auto 20px;padding:0;max-width:730px}
+  .page.cover{max-width:none}
+  .page:not(.cover) .meta{border-top:0;padding-top:4px}
+  .page:not(.cover) h2{margin:14px 0 18px}
+  .page:not(.cover) .inner>p:first-of-type{color:#365563}
+  .page:not(.cover) footer{display:none}
+  figure{background:#f0f6f4}
+  blockquote{border-radius:0}
+  .jacket{display:flex;align-items:center;justify-content:space-between;color:#f2f5ed;background-color:#113c46;background-image:radial-gradient(#41707477 .75px,transparent .85px);background-size:17px 17px;position:relative;overflow:hidden;padding:6px 2% 6px 5%;border-radius:4px;box-shadow:inset 7px 0 #092f3977,inset 9px 0 #77948a55}
+  .jacket-copy{position:relative;z-index:1;padding:24px 0;white-space:nowrap}
+  .jacket small{color:#9fe3ce;letter-spacing:.21em;font:600 12px system-ui}
+  .jacket h1{font-size:clamp(39px,4.25vw,55px);margin:17px 0 4px;color:#fffbed}
+  .jacket h1 span{color:#ffa970}
+  .jacket-copy div{font-size:19px;letter-spacing:.14em}
+  .jacket-copy p{font-size:13px;color:#bddcd6;margin:32px 0 0}
+  .jacket svg{width:41%;max-width:332px}
+  .lead{font-family:"Songti SC","STSong",serif;font-size:1.22em;color:var(--navy);font-weight:700;margin:26px 0 5px;line-height:1.65}
+  .actions,.pager,.colophon{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px}
+  .actions{margin:22px 0 26px;gap:24px}
+  .actions a{font-weight:600}
+  #read{padding:7px 22px;background:var(--sea);color:white;border-radius:5px}
+  #read:hover{background:#124955}
+  .guide{background:#edf4f0;line-height:2;padding:12px 18px}
+  .guide a{display:inline-block}
+  .contents{font-size:25px;margin:32px 0 6px}
+  .contents small{font:13px system-ui;color:#677e82;margin-left:12px}
+  .toc{margin-top:8px}
+  .toc a{padding:10px 0}
+  .toc a:hover{color:var(--sea)}
+  .pager{border-top:1px solid var(--edge);padding:25px 0 5px;justify-content:space-between;margin-top:32px}
+  .pager a{padding:8px 14px;border:1px solid #abc8bf;border-radius:4px}
+  .colophon{justify-content:center;color:#6a817c;font-size:13px;gap:3px;margin:32px 0 40px}
+  .colophon button{font-size:13px}
+  dialog{width:min(92vw,590px);border:1px solid var(--edge);box-shadow:0 12px 70px #0a302e33;border-radius:10px;padding:16px;color:var(--navy)}
+  dialog::backdrop{background:#14292f66}
+  .query{display:flex;gap:12px}
+  #query{font:inherit;font-size:16px;padding:9px;border:1px solid #8ab5aa;border-radius:5px}
+  #hits{max-height:56vh;overflow:auto;font-size:15px;margin-top:12px}
+  #hits a,#hits small{display:block}
+  #hits a{padding:8px;border-bottom:1px solid var(--edge)}
+  #hits small{color:#445f66;overflow-wrap:anywhere}
+  mark{background:#ffdfae}
+  body[data-size="1"] .inner{font-size:1.09em}
+  body[data-size="2"] .inner{font-size:1.18em}
+}
+@media screen and (max-width:960px){
+  .frame{max-width:800px;padding:0 5%}
+  nav{padding:14px 18px 28px;width:225px}
+  .jacket h1{font-size:5.8vw}
+}
+@media screen and (max-width:680px){
+  .brand{font-size:15px;gap:5px}
+  .brand svg{width:25px}
+  header{gap:3px;height:54px;padding:0 3%}
+  #find,header button{padding:5px 7px}
+  #find span,kbd,.github{display:none}
+  nav{top:54px}
+  .page{margin:18px 0}
+  .jacket{display:block;padding:0 5.8%}
+  .jacket small{font-size:9px;letter-spacing:.13em}
+  .jacket h1{font-size:7.3vw;margin:12px 0 5px}
+  .jacket-copy{padding:14px 0 19px}
+  .jacket-copy p{font-size:11px;margin:20px 0 0}
+  .jacket-copy div{font-size:13px;letter-spacing:.05em}
+  .jacket svg{position:absolute;width:38%;right:-2%;top:50%;transform:translateY(-50%)}
+  .lead{font-size:1.13em;margin-top:20px}
+  .toc a{font-size:14px}
+  .actions{gap:13px;font-size:13px}
+  #read{padding:8px 10px}
+  .pager{gap:5px;font-size:14px}
+  .pager a{padding:6px 8px}
+  .guide{padding:10px 12px}
+  .colophon{font-size:12px}
+  .meta span{font-size:11px}
+  .inner .eq .katex{font-size:1em}
+}
+@media print{
+  .screen,dialog{display:none!important}
+  .page:not(.paper){display:block}
+  #ch16{break-after:auto}
+}
