@@ -1,0 +1,57 @@
+.concept{float:right;width:32%;margin:5px 0 5px 16px;font-size:13px;line-height:1.45;color:#425d66;text-align:center;background:#f1f6f4;padding:6px;border-radius:5px}
+.concept div{margin:6px 3px 2px}
+.entry{display:flow-root}
+.entry h3{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+.advIndex .body>a{display:grid;grid-template-columns:44px auto max-content;align-items:baseline;border-bottom:1px solid var(--edge);padding:6px 0;line-height:1.6;font-size:.9em}
+.advIndex .body>a span{color:var(--navy)}
+.advIndex small{color:#627579}
+.advIndex em{text-align:right;color:var(--fire);font-style:normal}
+@media screen{
+ .bookExtras{grid-template-columns:repeat(3,1fr)}
+ .entry{padding-bottom:10px}
+ .entry.filtered{display:none}
+ .deep .control label{font-size:14px}
+ #menu a[href^="#adv"] b{min-width:32px;font-size:13px}
+}
+@media screen and (max-width:780px){
+ .bookExtras{grid-template-columns:1fr}
+ .bookExtras small{margin-left:auto}
+ .bookExtras a{display:flex;align-items:baseline}
+ .concept{float:none;width:100%;max-width:310px;margin:12px auto}
+ .advIndex .body>a{grid-template-columns:43px auto}
+ .advIndex small{grid-column:2}
+}
+@media print{
+ .advIndex .body>a{grid-template-columns:42px auto max-content 32px;padding:3px 0;font-size:14px}
+ .advIndex h3{margin:7px 0 2px}
+ .advIndex .cite{margin-top:8px}
+ .concept{width:181px;font-size:11.5px;line-height:1.35;margin:0 0 0 12px;padding:2px}
+ .concept svg{max-width:167px;margin:auto}
+ .concept div{margin:2px 4px}
+ .entry{margin-top:6px;padding:4px 0}
+ .entry p{font-size:14px;line-height:1.55}
+ .entry .eq .katex{font-size:1.06em}
+ .entry h3{font-size:17px}
+ .entry .eq .katex-display{margin:.23em 0}
+ .deep{font-size:15px;line-height:1.6}
+ .deep .diagram svg{width:450px}
+ .deep .control{padding:1px}
+ .deep h2{font-size:23px}
+ .deep .connections{margin:4px 0}
+ .deep figcaption,.deep output{font-size:12.3px}
+ .deep .eq .katex-display{margin:.18em 0}
+ .deep .eq .katex{font-size:1.08em}
+}
+
+.concept.shared div:not(:last-of-type){margin:0}
+.concept .swap{font-size:13px;margin:5px auto}
+@media screen{
+ .concept.shared{width:37%}
+ .concept.shared svg{max-width:290px;margin:auto}
+}
+@media screen and (max-width:780px){.concept.shared{width:100%}}
+@media print{
+ #adv12 .deep,#adv19 .deep,#adv20 .deep{line-height:1.54;font-size:14.7px}
+ .snapshot:first-child{display:block!important}
+ .snapshot:not(:first-child){display:none!important}
+}

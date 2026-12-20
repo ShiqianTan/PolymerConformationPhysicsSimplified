@@ -67,7 +67,7 @@ console.log('Verified 36 derivations, references, 6 comparative plots and numeri
 const labs=require('./labs.js')
 assert.equal(labs.controls.length,10)
 assert.equal((html.match(/<figure data-lab=/g)||[]).length,10)
-assert.equal((html.match(/<details class="exercise">/g)||[]).length,10)
+assert.equal((html.match(/<details class="exercise">/g)||[]).length,30)
 assert.equal((html.match(/class="entry"/g)||[]).length,30)
 assert.equal((html.match(/class="sheet sheetRef"/g)||[]).length,6)
 const ids=Array.from(html.matchAll(/ id="([\w-]+)"/g),m=>m[1])
@@ -103,3 +103,68 @@ assert(bridge.tracks.every(t=>t.length===97&&t[0]===.5&&t.at(-1)===.5))
 assert(compute(10,1).survivors>=bridge.survivors)
 assert.notDeepEqual(bridge.tracks[0],compute(10,.5,1).tracks[0])
 console.log('Verified 10 mathematical labs, numerical limits, 30 reference entries and unique anchors.')
+
+const advanced=require('./advanced.js'),concept=require('./concepts.cjs')
+const advancedText=fs.readFileSync('src/进阶专题.md','utf8').trim().split('\n## ').slice(1)
+assert.equal(advancedText.length,20)
+assert.equal(advanced.controls.length,20)
+assert.equal((html.match(/<figure data-deep=/g)||[]).length,20)
+assert.equal((html.match(/class="concept(?: shared)?"/g)||[]).length,30)
+for(const [j,[label,min,max,step,initial]] of advanced.controls.entries()){
+ const i=j+1
+ assert(min<=initial&&initial<=max&&step>0)
+ const lines=advancedText[j].split('\n')
+ assert.equal(lines.filter(l=>l.startsWith('@ ')).length,1)
+ assert.equal(lines.filter(l=>l.startsWith('? ')).length,1)
+ assert(lines.some(l=>l.startsWith('> **')))
+ assert(overview.includes('/#adv'+i+')'))
+ for(const x of [min,initial,max]){
+  const result=advanced.draw(i,x)
+  assert(result.includes('<svg')&&result.includes('<output'))
+  assert(!/NaN|Infinity|undefined/.test(result),label)
+ }
+}
+for(let i=1;i<=30;i++)assert(!/NaN|Infinity|undefined/.test(concept(i)))
+for(let i=0;i<3;i++){
+ const {points,mean,R,rg}=concept.conformation(i)
+ assert.equal(points.length,13)
+ const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])/22
+ for(let j=1;j<points.length;j++)approx(dist(points[j],points[j-1]),1)
+ for(const axis of [0,1])approx(points.reduce((s,p)=>s+p[axis]-mean[axis],0),0)
+ approx(R,dist(points[0],points.at(-1)))
+ // Independent pair-distance definition, including self-pairs.
+ approx(rg**2,points.reduce((s,p)=>s+points.reduce((t,q)=>t+dist(p,q)**2,0),0)/(2*13**2))
+}
+const {model,density}=advanced
+let area=0,meanT=0,second=0
+for(let j=0;j<1200;j++){
+ const t=(j+.5)/100,prob=density(t)/100
+ area+=prob;meanT+=t*prob;second+=t*t*prob
+}
+assert(Math.abs(area-1)<1e-6&&Math.abs(meanT-1)<1e-6&&Math.abs(second-19/15)<1e-5)
+approx(model(3,2)/model(3,1),4)
+approx(model(4,0),1)
+approx(model(5,0),2/3)
+approx(model(6,1),1)
+approx(model(7,.12)(200),Math.PI**2/32)
+approx(model(8,1),.591796875)
+approx(model(9,1),0)
+approx(model(10,-1),0)
+approx(model(11,1),-11/3)
+for(const u of [.25,1,1.6]){
+ let integral=0
+ for(let j=0;j<20000;j++)integral+=advanced.overlap((j+.5)*(1+u)/20000-u,u)**2
+ assert(Math.abs(integral*(1+u)/20000-model(12,u))<1e-7)
+}
+approx(model(13,1),0)
+approx(model(14,0)[1],0)
+approx(model(15,8),1/3+.19/(6*.81))
+approx(model(16,8000)-Math.log(.24),4*(model(16,1000)-Math.log(.24)))
+approx(model(17,12*(2**(2/3)-1))(2),0)
+approx(model(18,4)*4*Math.PI*Math.expm1(4*(2-2**(2/3))),3)
+approx(model(19,.75),1)
+const result=model(20,400)
+approx(result.nested,8/3)
+assert(Math.abs(result.total+2.07539)<1e-5)
+assert.equal(result.total.toFixed(3),'-2.075')
+console.log('Verified 20 advanced topics, 30 illustrations, chain geometry, distribution moments and two-contact quadrature.')

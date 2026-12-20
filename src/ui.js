@@ -9,18 +9,27 @@ for(let f of all('figure[data-i]')){
  slider.oninput=update
  if(button)button.onclick=()=>{alt++;update()}
 }
-for(const f of all('figure[data-lab]')){
- const i=Number(f.dataset.lab),slider=f.querySelector('input')
+for(const f of all('figure[data-lab],figure[data-deep]')){
+ const source=f.dataset.deep?advanced:mathLabs
+ const i=Number(f.dataset.deep||f.dataset.lab),slider=f.querySelector('input')
  let seed=0
  function update(){
   f.querySelector('b').textContent=slider.value
-  f.querySelector('.diagram').innerHTML=mathLabs.draw(i,+slider.value,seed)
+  f.querySelector('.diagram').innerHTML=source.draw(i,+slider.value,seed)
  }
  slider.oninput=update
  f.querySelector('button').onclick=()=>{
-  if(i===10)seed++
+  if(source===mathLabs&&i===10)seed++
   else slider.value=slider.defaultValue
   update()
+ }
+}
+let orientation=0
+for(const b of all('.swap'))b.onclick=()=>{
+ orientation=(orientation+1)%3
+ for(const group of all('.shared')){
+  group.querySelectorAll('.snapshot').forEach((el,i)=>el.hidden=i!==orientation)
+  group.querySelector('.swap').textContent='两图同步换构象 · '+(orientation+1)+'/3'
  }
 }
 const filter=$('#filter')
@@ -128,7 +137,7 @@ const records=pages.slice(1).flatMap((page,j)=>Array.from(page.querySelectorAll(
  node.querySelector('.subnav')?.remove()
  node.querySelectorAll('figure,.pager,.narrow,.mathJump,.connections,.back').forEach(e=>e.remove())
  node.querySelectorAll('.katex').forEach(e=>e.replaceWith(' '+e.querySelector('annotation').textContent+' '))
- const ref=page.classList.contains('addition')?'':p.querySelector('.meta span').textContent
+ const ref=page.classList.contains('addition')&&!p.classList.contains('deep')?'':p.querySelector('.meta span').textContent
  const numbers=[...ref.matchAll(/(\d+)\.(\d+)–\1\.(\d+)/g)].flatMap(([,ch,a,b])=>
    Array.from({length:Number(b)-Number(a)+1},(_,n)=>ch+'.'+(n+Number(a))))
  return {id:p.id||page.id, equations:[...(ref.match(/\d+\.\d+/g)||[]),...numbers],title:links[j+1].querySelector('b').textContent+'　'+p.querySelector('h2').textContent,

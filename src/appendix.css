@@ -17,10 +17,7 @@
  .bookExtras{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:24px 0}
  .bookExtras a{border-top:2px solid var(--sea);padding:12px 14px;background:#edf4ef;font-weight:600}
  .bookExtras small{display:block;color:#46616c;font-weight:400}
- .lesson+.groupIndex{display:grid;grid-template-columns:repeat(2,1fr);column-gap:2em;margin-top:12px;font-size:.92em}
-.groupIndex a{border-bottom:1px solid var(--edge);padding:5px 0}
-.groupIndex small{float:right;color:var(--fire)}
-.lesson,.sheetRef{border-top:2px solid #aac5bf;margin-top:2.25em;padding-top:12px}
+ .lesson+.lesson,.sheetRef{border-top:2px solid #aac5bf;margin-top:2.25em;padding-top:12px}
  .lesson .eq,.entry .eq{font-size:.95em}
  .lesson .body{counter-reset:step}
  .lesson h3:before{counter-increment:step;content:counter(step);color:var(--sea);font:1.15em Georgia;margin-right:.6em}
@@ -46,7 +43,7 @@
 }
 @media print{
  #ch16 .sheet:last-of-type{break-after:page}
- #quick .sheet:last-of-type{break-after:auto}
+ #adv20 .sheet:last-of-type{break-after:auto}
  .topic{margin-top:16px}
  .topic>a small{font-size:14px;color:var(--fire)}
  .lesson{font-size:14.6px;line-height:1.55}
