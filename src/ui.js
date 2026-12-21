@@ -126,6 +126,7 @@ const terms=['','random walk FJC freely jointed chain','radius of gyration','Gau
 const glossary={
  'ch2-1':'Rg radius of gyration', 'ch2-1-cont':'Rg radius of gyration 1/6',
  'ch2-2':'center of mass segment distribution', 'ch2-3':'asphericity anisotropy',
+ 'ch3-1':'central limit theorem CLT Gaussian', 'ch3-1-cont':'Maxwell radial distribution P(R)',
  'ch2-4':'star polymer', 'ch3-2':'propagator diffusion equation Green function',
  'ch3-3':'segment density erfc', 'ch4-2':'bending stiffness Odijk',
  'ch6-2':'fluctuation response', 'ch6-3':'Marko Siggia',

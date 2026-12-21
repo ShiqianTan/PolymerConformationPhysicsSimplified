@@ -67,6 +67,19 @@ for (const n of [1,2,4,10,100]) {
   approx(rg2/n,(1+1/(n+1))/6)
   if(n===4)approx(rg2,0.8)
 }
+// 03.1: integrate the shell density in units of the rms end-to-end distance.
+assert(html.includes('id="ch3-1-cont"'))
+const shellDensity = x => 4*Math.PI*x*x*(3/(2*Math.PI))**1.5*Math.exp(-1.5*x*x)
+const mode = Math.sqrt(2/3)
+assert(shellDensity(mode) > Math.max(shellDensity(mode-.001),shellDensity(mode+.001)))
+const moments = [0,0,0]
+for (let j=0; j<6000; j++) {
+  const x=(j+.5)/1000
+  for (let k=0;k<3;k++) moments[k]+=x**k*shellDensity(x)/1000
+}
+approx(moments[0],1)
+approx(moments[1],Math.sqrt(8/(3*Math.PI)))
+approx(moments[2],1)
 approx(cases['ch2-2'].lines[0][1](.5), .25)
 approx(cases['ch8-2'].lines[0][1](0), 1)
 approx(cases['ch11-2'].lines[0][1](0), .01)
