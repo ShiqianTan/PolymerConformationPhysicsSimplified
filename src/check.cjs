@@ -57,6 +57,16 @@ for (const [id,plot] of Object.entries(cases)) {
   }
 }
 const approx = (a,b) => assert(Math.abs(a-b)<1e-9)
+// Count ordered pairs independently of the separation formula in 02.1.
+assert(html.includes('id="ch2-1-cont"'))
+for (const n of [1,2,4,10,100]) {
+  let total=0
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)total+=Math.abs(j-i)
+  const rg2=total/(2*(n+1)**2)
+  approx(rg2,n*(n+2)/(6*(n+1)))
+  approx(rg2/n,(1+1/(n+1))/6)
+  if(n===4)approx(rg2,0.8)
+}
 approx(cases['ch2-2'].lines[0][1](.5), .25)
 approx(cases['ch8-2'].lines[0][1](0), 1)
 approx(cases['ch11-2'].lines[0][1](0), .01)

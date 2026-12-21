@@ -12,6 +12,10 @@ function equation(t){
  if(t.startsWith('\\langle R^2\\rangle=2\\int'))rows=t.split(/(?==2L)/)
  if(t.startsWith('R_g^2='))rows=t.split(/(?==\\frac{1}{2M)/)
  if(t.startsWith('\\langle R_g^2\\rangle=\\frac{b^2}{M'))rows=t.split(/(?==\\frac{b\^2}\(M)/)
+ if(t.startsWith('\\frac S2='))rows=t.split(/(?==\\frac{N\(N\+1\)})/)
+ if(t.startsWith('\\overline{|u-v|}'))rows=t.split(/(?==\\frac1{N\^2})/)
+ if(t.startsWith('\\langle|\\mathbf r_j-'))rows=t.split(/(?==\(j-i\))/)
+ if(t.startsWith('r_c^2='))rows=t.split(/(?==\\frac1{M\^2}\\sum)/)
  if(t.startsWith('g(\\phi)'))rows=t.split(/(?=\+\\chi)/)
  if(t.startsWith('F(\\mathbf R)'))rows=t.split(/(?==\\frac{3k_BT)/)
  if(t.startsWith('\\frac{B(2s)'))rows=t.split(/(?=\\propto)/)
@@ -54,7 +58,8 @@ function renderNotes(i) {
   const eq=ref.split(' · ').find(s=>s.startsWith('式 '))||'教学延伸'
   indexRows+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
   // Keep the introductory argument and its displayed equations together.
-  const text=noteBody(lines)
+  const split=lines.findIndex(l=>l.startsWith('<!-- 续页 | '))
+  const text=noteBody(split<0?lines:lines.slice(0,split))
   let cut=text.indexOf('<h3>',text.indexOf('<h3>')+4)
   if(cut<0)cut=text.indexOf('<blockquote>')
   if(cut<0)cut=text.length
@@ -62,7 +67,15 @@ function renderNotes(i) {
   articles+='<article class="sheet dive" id="'+id+'"><div class="body">'+
     '<div class="meta"><em>逐步推导　'+label+'</em><span>'+ref+'</span></div>'+
     '<h2>'+title+'</h2>'+enriched+illustrate(id)+'</div>'+pageFooter(i,pageNo,id)+
-    '<a class="back screen" href="#ch'+i+'">↑ 返回第 '+num(i)+' 讲</a></article>'
+    (split<0?'<a class="back screen" href="#ch'+i+'">↑ 返回第 '+num(i)+' 讲</a>':
+     '<a class="back screen" href="#'+id+'-cont">继续推导 ↓</a>')+'</article>'
+  if(split>=0){
+   const subtitle=lines[split].slice('<!-- 续页 | '.length,-4)
+   articles+='<article class="sheet dive continuation" id="'+id+'-cont"><div class="body">'+
+     '<div class="meta"><em>逐步推导　'+label+'（续）</em><span>'+ref+'</span></div>'+
+     '<h2>'+subtitle+'</h2>'+noteBody(lines.slice(split+1))+'</div>'+pageFooter(i,++pageNo,id)+
+     '<a class="back screen" href="#'+id+'">↑ 回到推导开头</a></article>'
+  }
  }
  return {links:'<div class="subnav screen"><b>本讲推导</b>'+links+'</div>',articles}
 }
@@ -122,7 +135,7 @@ for(let [i,seed] of [11,31,156].entries()){
 art+='</svg>'
 const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
 const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
-let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 55</a>　　 <a href="#quick">公式和概念速查 · 66</a>　　 <a href="#advanced">进阶专题 · 72</a>　　 <a href="#space">构象图谱 · 93</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 56</a>　　 <a href="#quick">公式和概念速查 · 67</a>　　 <a href="#advanced">进阶专题 · 73</a>　　 <a href="#space">构象图谱 · 94</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
 const indexTitle='<h2>逐步推导索引</h2><p>左侧编号对应讲次与专题，右侧为原文相关式号和本书页码。点击标题即可跳转。</p>'
 const index='<div class="steps">'+indexRows+'</div>'
 printCover+='<div id="steps" class="page paper">'+indexTitle+index+'</div>'

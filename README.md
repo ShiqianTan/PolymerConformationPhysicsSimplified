@@ -22,11 +22,11 @@
 
 用鼠标或手指拖动三维图。键盘聚焦图像后，用方向键旋转，加减键缩放，Home 恢复视角。旋转时构象不变。各图会自动缩放，跨图比较长度请看标尺。珠子和连杆的粗细只用于辨识。请区分模型抽样、几何示意和统计平均，图下注明了各自的假设。
 
-离线 HTML 保留全部交互。PDF 第 93–114 页收录默认视角和读数，可从相关页脚的图号跳转，再通过图旁的章节链接返回。
+离线 HTML 保留全部交互。PDF 第 94–115 页收录默认视角和读数，可从相关页脚的图号跳转，再通过图旁的章节链接返回。
 
 ## [数学工具箱 · Mathematical Toolbox](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#toolbox)
 
-从一个具体问题开始。先猜图上哪个量会变，再调滑块，最后用推导和自测检查直觉。网页版可交互，PDF 第 55–65 页保留默认参数、示意图和解答。
+从一个具体问题开始。先猜图上哪个量会变，再调滑块，最后用推导和自测检查直觉。网页版可交互，PDF 第 56–66 页保留默认参数、示意图和解答。
 
 | 数学方法 | 第一个实验 | 第二个实验 |
 | --- | --- | --- |
@@ -38,13 +38,13 @@
 
 ## [公式和概念速查](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#quick)
 
-按中文、英文和符号筛选，例如输入「回转半径」、<code>Rg</code> 或 <code>Flory</code>。每条配图，并附适用条件和推导链接。在前两张图上点击「两图同步换构象」，对照同一条 12 步链的轮廓长、末端距和回转半径。图中选取了三个平面例子，不能据此推断三维构象的统计规律。PDF 第 66–71 页每组一页。
+按中文、英文和符号筛选，例如输入「回转半径」、<code>Rg</code> 或 <code>Flory</code>。每条配图，并附适用条件和推导链接。在前两张图上点击「两图同步换构象」，对照同一条 12 步链的轮廓长、末端距和回转半径。图中选取了三个平面例子，不能据此推断三维构象的统计规律。PDF 第 67–72 页每组一页。
 
 [尺寸与形状](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref1) · [分布与散射](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref2) · [拉伸与限域](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref3) · [溶剂与浓度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref4) · [环、混合与相变](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref5) · [数学与统计](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref6)
 
 ## [进阶专题 · 20 个交互推导](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#advanced)
 
-PDF 第 72 页为索引，73–92 页为专题。点击每节末尾的数学工具链接可回看相关方法。网页版支持按原文式号查找，例如输入 <code>6.34</code>。
+PDF 第 73 页为索引，74–93 页为专题。点击每节末尾的数学工具链接可回看相关方法。网页版支持按原文式号查找，例如输入 <code>6.34</code>。
 
 | 想弄懂的问题 | 推荐阅读顺序 |
 | --- | --- |
@@ -61,9 +61,9 @@ PDF 第 72 页为索引，73–92 页为专题。点击每节末尾的数学工�
 
 [36 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
 
-每讲先读概览和自测，再按需进入推导。114 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
+每讲先读概览和自测，再按需进入推导。115 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
 
-- 刚接触构象统计，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。
+- 刚接触构象统计，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。PDF 第 6–7 页从质心定义出发，用四步链核对点对计数，再由连续积分求出长链极限。
 - 学过微积分，可以跟着算[固定一端后的链段密度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-3)或[拉伸涨落与响应](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch6-2)。
 - 对相变感兴趣，可以用[共存线与局部失稳线的数值例子](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch14-2)理解亚稳区。
 
@@ -97,7 +97,7 @@ npm test
 ```
 
 - [Markdown 书稿](src/讲义.md) 保存中文讲解与 LaTeX 公式。每段或每个独立公式占一行，保留各讲标题、插图标记和自测格式。
-- [详细推导](src/推导.md) 每节首行依次写讲号、标题、原文位置。每个专题占一页。已有专题的顺序决定链接，请将同讲新增专题放在该讲末尾。补充曲线图见 [plots.cjs](src/plots.cjs)。
+- [详细推导](src/推导.md) 每节首行依次写讲号、标题、原文位置。专题默认占一页，较长的推导可用单独一行 `<!-- 续页 | 续页标题 -->` 分成两页。已有专题的顺序决定链接，请将同讲新增专题放在该讲末尾。补充曲线图见 [plots.cjs](src/plots.cjs)。
 - [数学工具箱](src/数学工具箱.md) 每组配两个实验。滑块参数、数值计算和图形见 [labs.js](src/labs.js)。[速查条目](src/公式速查.md) 的标题行依次写名称、关联锚点和检索关键词。两份附录由 [appendix.cjs](src/appendix.cjs) 排版。
 - [进阶讲义](src/进阶专题.md) 的标题行给出问题、短标题、原文式号、数学工具和正文锚点。各图的控制项与物理计算见 [advanced.js](src/advanced.js)。[concepts.cjs](src/concepts.cjs) 生成速查示意图。新增条目时注意检查索引、图的顺序与打印页码。
 - [图谱书稿](src/图谱.md) 列出模型、参数、适用范围和嵌入位置。新增条目请追加到末尾，以保留原图号。[三维坐标与测量](src/spatial.js)、[视角与遮挡](src/camera.js)、[定量图表](src/visual-math.js) 在构建时与浏览器中共用。[图谱检查](src/check-views.cjs) 核对嵌入位置、几何约束与抽样统计。

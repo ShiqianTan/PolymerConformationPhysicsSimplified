@@ -9,7 +9,7 @@ function catalog(src){
   const [id,kind,title,parameter,range,places]=header.split(' | ')
   const [lo,hi,step,v]=range.split(' ').map(Number)
   const code='S'+pad(i+1)
-  return {id,kind,title,parameter,lo,hi,step,v,caption,scope,places:places.split(' '),code,anchor:code.toLowerCase(),page:93+Math.floor(i/2)}
+  return {id,kind,title,parameter,lo,hi,step,v,caption,scope,places:places.split(' '),code,anchor:code.toLowerCase(),page:94+Math.floor(i/2)}
  })
 }
 module.exports=function atlas(src){
