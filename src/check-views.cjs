@@ -6,12 +6,12 @@ const charts=require('./visual-math.js')
 const close=(x,y,tol=1e-9)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y)
 const items=catalog(fs.readFileSync('src/图谱.md','utf8'))
 const html=fs.readFileSync('docs/index.html','utf8')
-assert.equal(items.length,44)
+assert.equal(items.length,46)
 assert.equal(items.filter(t=>t.kind==='3D').length,28)
 const targets=items.flatMap(t=>t.places)
 assert.equal(new Set(targets).size,targets.length)
 const embeds=[...html.matchAll(/<article class="sheet (base|dive|lesson deep)"[^>]*>(.*?)<\/article>/gs)]
-assert.equal(embeds.length,16+36+20)
+assert.equal(embeds.length,16+38+20)
 for(const [,kind,body] of embeds){
  assert.equal((body.match(/class="instrument screen"/g)||[]).length,1)
  if(kind==='base')assert(body.includes('<canvas'))
@@ -31,6 +31,28 @@ for(const {id,lo,hi,step,v,kind,anchor} of items){
   for(const [p,r] of data.dots)assert(r>0&&p.every(Number.isFinite),id)
   for(const [x,y] of data.guides)assert(x.concat(y).every(Number.isFinite),id)
  }
+}
+// Cross-check binomial weights by propagating probabilities from both neighbours.
+let walkProb=new Map([[0,1]])
+for(let n=1;n<=24;n++){
+ const next=new Map()
+ for(const [m,p] of walkProb)for(const x of [m-1,m+1])next.set(x,(next.get(x)||0)+p/2)
+ walkProb=next
+ const points=charts.lattice(n)
+ assert.deepEqual(points,[...walkProb])
+ close(points.reduce((sum,[m,p])=>sum+m*m*p,0),n)
+ if(n>=2)assert.equal(charts.model('lattice',n).stats[1][1],Number(((next.get(0)||0)*100).toFixed(2))+'%')
+}
+// Average over all 2^6 one-dimensional walks, not just their endpoints.
+const walks=Array.from({length:64},(_,mask)=>{
+ const pos=[0]
+ for(let k=0;k<6;k++)pos.push(pos[k]+((mask>>k)&1?1:-1))
+ return pos
+})
+for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){
+ const [product,gap]=charts.shared(i,j)
+ close(product,walks.reduce((sum,r)=>sum+r[i]*r[j],0)/walks.length)
+ close(gap,walks.reduce((sum,r)=>sum+(r[i]-r[j])**2,0)/walks.length)
 }
 function checkSteps(p,b=1){
  for(let i=1;i<p.length;i++)close(dist(p[i],p[i-1]),b)
@@ -104,4 +126,4 @@ close(free/1000,100,7)
 close(ring/1000,15,1.2)
 close(pull/1000,charts.lang(1),.012)
 close(memory/1000,charts.lang(4),.01)
-console.log('Checked 44 atlas modules, 72 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})
+console.log('Checked 46 atlas modules, 74 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})

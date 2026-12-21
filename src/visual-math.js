@@ -17,6 +17,15 @@ const visualMath=(()=>{
  const wlc=x=>2*x+.5/(1-x)**2-.5
  const alpha=z=>bisect(a=>a**5-a-sqrt(3)*z,1,4)
  const phase=(x,X)=>x*log(x)+(1-x)*Math.log1p(-x)+X*x*(1-x)
+ // Index k counts right steps. Successive binomial weights avoid factorials.
+ function lattice(n){
+  let prob=2**(-n)
+  return Array.from({length:n+1},(_,k)=>{
+   if(k)prob=prob*(n-k+1)/k
+   return [2*k-n,prob]
+  })
+ }
+ const shared=(i,j)=>[min(i,j),abs(i-j)]
  function model(id,v){
   const {chart,label,line,path,dot,svg}=library.pen(440,285)
   let stats,plot
@@ -35,7 +44,24 @@ const visualMath=(()=>{
    return plot
   }
   const rows=(...values)=>{stats=values}
-  if(id==='fluct'){
+  if(id==='lattice'){
+   const points=lattice(v),origin=v%2?0:points[v/2][1]
+   const p=axes('终点概率','终点格数 m = X / b',[-25,-20,-10,0,10,20,25],[0,.1,.2,.3,.4,.5,.6])
+   for(const [m,prob] of points)line(p.X(m),p.Y(0),p.X(m),p.Y(prob),m===0?rust:sea,8)
+   p.curve(x=>sqrt(2/(Math.PI*v))*exp(-x*x/(2*v)),navy,'4 3')
+   if(v%2)p.mark(0,0,rust)
+   rows(['可达格点数',points.length],['回到原点',f(origin*100,2)+'%'],['均方根位移 / b',f(sqrt(v))])
+  }else if(id==='shared'){
+   const ticks=[0,10,20,30,40,50,60]
+   const p=axes('点积平均与均方距离 / b²','节点编号 j',ticks,ticks)
+   const [overlap,gap]=shared(v,40)
+   line(p.X(40),p.Y(0),p.X(40),p.Y(60),grey,1.6,'4 4')
+   for(const [k,col] of [sea,rust].entries()){
+    path([0,v,60].map(j=>[p.X(j),p.Y(shared(v,j)[k])]),col,2.8,k?'6 3':'')
+    p.mark(40,shared(v,40)[k],col)
+   }
+   rows(['点积平均 / b²',overlap],['均方距离 / b²',gap],['均方根距离 / b',f(sqrt(gap))])
+  }else if(id==='fluct'){
    const p=axes('每步平均投影 / b','外力 y = fb / kBT',[0,1,2,3,4,5],[0,.25,.5,.75,1])
    p.curve(lang)
    const a=max(0,v-.8),b=min(5,v+.8)
@@ -120,8 +146,8 @@ const visualMath=(()=>{
    rows(['平均 X',20+' nm²'],['方差',f(256*v,1)+' nm⁴'],['两侧总概率',f(v*100)+'%'])
   }else throw Error('Unknown chart '+id)
   // The ends of the probability bars must coincide with the tick values.
-  return {svg:id==='two'?svg().replaceAll('stroke-linecap="round"','stroke-linecap="butt"'):svg(),stats}
+  return {svg:(id==='two'||id==='lattice')?svg().replaceAll('stroke-linecap="round"','stroke-linecap="butt"'):svg(),stats}
  }
- return {model,lang,variance,phase}
+ return {model,lang,variance,phase,lattice,shared}
 })()
 if(typeof module!=='undefined')module.exports=visualMath

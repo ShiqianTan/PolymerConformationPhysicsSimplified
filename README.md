@@ -6,14 +6,15 @@
 
 一条有 100 节的自由连接链，每节长 1 纳米。把它拉直有 100 纳米。松手后，为什么两端的典型距离只有 10 纳米？
 
-《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 16 讲、36 个逐步推导专题、10 节数学小课、30 条图解速查和 20 个进阶专题。全书配有 90 个不同的滑块实验（其中 28 个支持三维交互）、6 张补充曲线图和 46 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
+《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 16 讲、38 个逐步推导专题、10 节数学小课、30 条图解速查和 20 个进阶专题。全书配有 92 个不同的滑块实验（其中 28 个支持三维交互）、6 张补充曲线图和 46 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1、2、3、6、8、9 讲。
 
 ## [构象与物理图谱](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#space)
 
-16 讲正文、36 个详细推导和 20 个进阶专题都可就地做实验。图谱汇集了其中 28 个三维场景和 16 张交互图表。同一实验在不同章节出现时只计一次。
+16 讲正文、38 个详细推导和 20 个进阶专题都可就地做实验。图谱汇集了其中 28 个三维场景和 18 张交互图表。同一实验在不同章节出现时只计一次。
 
 | 先猜一猜 | 动手验证 |
 | --- | --- |
+| 多走一步还能回到原点吗？ | 在[一维终点分布](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s45)中把 6 步改为 7 步，再用[共享步数](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s46)比较两点的位置相关和均方距离。 |
 | 两端在屏幕上重合，链就闭合了吗？ | 在[末端向量](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s01)中点「沿 R 看」，对照投影和真实距离。再看[高斯环](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s19)如何满足闭合条件。 |
 | 质心一定落在链上吗？ | 在[质心与节点](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s02)中逐点量距离，再把[三条主轴](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s03)的半长平方相加。 |
 | 改变链的连接方式会怎样？ | 保持总步数不变，改变[星形链](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s04)的臂数。旋转[两个环](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s20)，分辨投影交叉和真实套连。 |
@@ -22,11 +23,11 @@
 
 用鼠标或手指拖动三维图。键盘聚焦图像后，用方向键旋转，加减键缩放，Home 恢复视角。旋转时构象不变。各图会自动缩放，跨图比较长度请看标尺。珠子和连杆的粗细只用于辨识。请区分模型抽样、几何示意和统计平均，图下注明了各自的假设。
 
-离线 HTML 保留全部交互。PDF 第 95–116 页收录默认视角和读数，可从相关页脚的图号跳转，再通过图旁的章节链接返回。
+离线 HTML 保留全部交互。PDF 第 97–119 页收录默认视角和读数，可从相关页脚的图号跳转，再通过图旁的章节链接返回。
 
 ## [数学工具箱 · Mathematical Toolbox](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#toolbox)
 
-从一个具体问题开始。先猜图上哪个量会变，再调滑块，最后用推导和自测检查直觉。网页版可交互，PDF 第 57–67 页保留默认参数、示意图和解答。
+从一个具体问题开始。先猜图上哪个量会变，再调滑块，最后用推导和自测检查直觉。网页版可交互，PDF 第 59–69 页保留默认参数、示意图和解答。
 
 | 数学方法 | 第一个实验 | 第二个实验 |
 | --- | --- | --- |
@@ -38,13 +39,13 @@
 
 ## [公式和概念速查](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#quick)
 
-按中文、英文和符号筛选，例如输入「回转半径」、<code>Rg</code> 或 <code>Flory</code>。每条配图，并附适用条件和推导链接。在前两张图上点击「两图同步换构象」，对照同一条 12 步链的轮廓长、末端距和回转半径。图中选取了三个平面例子，不能据此推断三维构象的统计规律。PDF 第 68–73 页每组一页。
+按中文、英文和符号筛选，例如输入「回转半径」、<code>Rg</code> 或 <code>Flory</code>。每条配图，并附适用条件和推导链接。在前两张图上点击「两图同步换构象」，对照同一条 12 步链的轮廓长、末端距和回转半径。图中选取了三个平面例子，不能据此推断三维构象的统计规律。PDF 第 70–75 页每组一页。
 
 [尺寸与形状](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref1) · [分布与散射](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref2) · [拉伸与限域](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref3) · [溶剂与浓度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref4) · [环、混合与相变](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref5) · [数学与统计](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ref6)
 
 ## [进阶专题 · 20 个交互推导](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#advanced)
 
-PDF 第 74 页为索引，75–94 页为专题。点击每节末尾的数学工具链接可回看相关方法。网页版支持按原文式号查找，例如输入 <code>6.34</code>。
+PDF 第 76 页为索引，77–96 页为专题。点击每节末尾的数学工具链接可回看相关方法。网页版支持按原文式号查找，例如输入 <code>6.34</code>。
 
 | 想弄懂的问题 | 推荐阅读顺序 |
 | --- | --- |
@@ -59,12 +60,13 @@ PDF 第 74 页为索引，75–94 页为专题。点击每节末尾的数学工�
 
 ## 逐步推导版
 
-[36 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
+[38 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
 
-每讲先读概览和自测，再按需进入推导。116 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
+每讲先读概览和自测，再按需进入推导。119 页 PDF 的第 2 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
 
-- 刚接触构象统计，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。PDF 第 6–7 页从质心定义出发，用四步链核对点对计数，再由连续积分求出长链极限。
-- [从中心极限定理推导链端分布](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-1)（PDF 第 12–13 页）。从单步投影算到三维高斯密度，再用球壳面积解释距离直方图的峰位。
+- [随机游走入门](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1-2)（PDF 第 5–6 页）。从一维路径计数、回到原点和漂移，推到[多维均方位移与扩散方程](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1-3)。
+- 学习回转半径，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。PDF 第 8–9 页从质心定义出发，用四步链核对点对计数，再由连续积分求出长链极限。
+- [从中心极限定理推导链端分布](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-1)（PDF 第 14–15 页）。从单步投影算到三维高斯密度，再用球壳面积解释距离直方图的峰位。
 - 学过微积分，可以跟着算[固定一端后的链段密度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-3)或[拉伸涨落与响应](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch6-2)。
 - 对相变感兴趣，可以用[共存线与局部失稳线的数值例子](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch14-2)理解亚稳区。
 

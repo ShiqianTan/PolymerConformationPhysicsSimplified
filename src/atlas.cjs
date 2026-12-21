@@ -9,7 +9,7 @@ function catalog(src){
   const [id,kind,title,parameter,range,places]=header.split(' | ')
   const [lo,hi,step,v]=range.split(' ').map(Number)
   const code='S'+pad(i+1)
-  return {id,kind,title,parameter,lo,hi,step,v,caption,scope,places:places.split(' '),code,anchor:code.toLowerCase(),page:95+Math.floor(i/2)}
+  return {id,kind,title,parameter,lo,hi,step,v,caption,scope,places:places.split(' '),code,anchor:code.toLowerCase(),page:97+Math.floor(i/2)}
  })
 }
 module.exports=function atlas(src){
@@ -58,7 +58,7 @@ module.exports=function atlas(src){
  let pages=''
  for(let i=0;i<items.length;i+=2){
   const pair=items.slice(i,i+2)
-  const title=['自由链与质心','形状与支化','球壳与局部密度','方向记忆与刚度','散射与外场','拉伸与固定端点','平板和圆管','排斥与致密填充','线团与子链','闭合与套连','模式与路径','接触与聚集','涨落与伸长','溶胀与维数','内核与界面','临界条件与功','相关长度与屏蔽','短链与标记链','拓扑与相变','测量与分布','粗粒化与受力自回避链','混合与分子个性'][i/2]
+  const title=['自由链与质心','形状与支化','球壳与局部密度','方向记忆与刚度','散射与外场','拉伸与固定端点','平板和圆管','排斥与致密填充','线团与子链','闭合与套连','模式与路径','接触与聚集','涨落与伸长','溶胀与维数','内核与界面','临界条件与功','相关长度与屏蔽','短链与标记链','拓扑与相变','测量与分布','粗粒化与受力自回避链','混合与分子个性','随机游走与共享步数'][i/2]
   pages+='<article class="sheet plate" id="plate'+(i/2+1)+'"><div class="body"><div class="meta"><em>'+link('space','构象与物理图谱')+'　/　'+pad(i/2+1)+'</em><span>读数按原始坐标计算 · 插图独立缩放</span></div><h2>'+title+'</h2>'+
    pair.map(t=>instrument(t)).join('')+'</div><footer>'+link('paper','全书目录')+'　 /　'+link('quick','公式和概念速查')+'　 /　'+link('advanced','进阶专题')+'<b>'+pair[0].page+'</b></footer></article>'
  }

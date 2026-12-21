@@ -124,6 +124,8 @@ window.addEventListener('scroll',progress,{passive:true})
 window.addEventListener('resize',progress)
 const terms=['','random walk FJC freely jointed chain','radius of gyration','Gaussian distribution','Kuhn length wormlike chain persistence length WLC','Debye scattering structure factor','Langevin entropic elasticity','confinement','Flory excluded volume','theta coil globule collapse','Pincus blob','semidilute overlap concentration','melt correlation hole','ring topology','Flory Huggins critical spinodal','nucleation','molecular individualism']
 const glossary={
+ 'ch1-2':'random walk lattice binomial return probability 随机步行 漂移 偏置',
+ 'ch1-3':'random walk covariance mean squared displacement MSD diffusion 位置相关 均方位移',
  'ch2-1':'Rg radius of gyration', 'ch2-1-cont':'Rg radius of gyration 1/6',
  'ch2-2':'center of mass segment distribution', 'ch2-3':'asphericity anisotropy',
  'ch3-1':'central limit theorem CLT Gaussian', 'ch3-1-cont':'Maxwell radial distribution P(R)',
