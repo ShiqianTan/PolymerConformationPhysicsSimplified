@@ -6,12 +6,12 @@ const charts=require('./visual-math.js')
 const close=(x,y,tol=1e-9)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y)
 const items=catalog(fs.readFileSync('src/图谱.md','utf8'))
 const html=fs.readFileSync('docs/index.html','utf8')
-assert.equal(items.length,46)
+assert.equal(items.length,62)
 assert.equal(items.filter(t=>t.kind==='3D').length,28)
 const targets=items.flatMap(t=>t.places)
 assert.equal(new Set(targets).size,targets.length)
 const embeds=[...html.matchAll(/<article class="sheet (base|dive|lesson deep)"[^>]*>(.*?)<\/article>/gs)]
-assert.equal(embeds.length,16+38+20)
+assert.equal(embeds.length,16+54+20)
 for(const [,kind,body] of embeds){
  assert.equal((body.match(/class="instrument screen"/g)||[]).length,1)
  if(kind==='base')assert(body.includes('<canvas'))
@@ -32,6 +32,74 @@ for(const {id,lo,hi,step,v,kind,anchor} of items){
   for(const [x,y] of data.guides)assert(x.concat(y).every(Number.isFinite),id)
  }
 }
+// Verify the teaching examples independently of the chart traces (S47–S62).
+const ex=charts.examples
+for(let j=1;j<100;j++){
+ const w=j/100
+ close(ex.weighted(w)**2,(1-w)*w*w+w*(1-w)**2)
+ close(ex.lever(.2+.6*w),w)
+ const k1=3/(400*w),k2=3/(400*(1-w))
+ close(ex.junction(w)**2,1/(k1+k2))
+}
+close(ex.capture(0),0)
+close(ex.capture(1),.198748043098799,1e-8)
+close(ex.capture(4),.998866015710215,1e-7)
+close(ex.smallBall(1),4*Math.PI/3/(2*Math.PI)**1.5)
+close(ex.kuhn(10),.900004539992976)
+close(ex.debye(0),1)
+close(ex.debye(1),2/Math.E)
+close(ex.discrete(0),1)
+close(ex.discrete(Math.PI),1/11)
+for(const y of [.1,.5,1,3.14,6,8]){
+ let sum=0
+ for(let i=0;i<=10;i++)for(let j=0;j<=10;j++)sum+=(Math.sin(y)/y)**Math.abs(i-j)
+ close(ex.discrete(y),sum/121)
+}
+// Differentiate the log survival probability with respect to log plate spacing.
+function logQ(a){
+ let q=0
+ for(let p=1;p<80;p+=2)q+=8*Math.exp(-a*p*p)/(Math.PI*p)**2
+ return Math.log(q)
+}
+for(const a of [.05,.25,1]){
+ const h=1e-5
+ close(ex.plates(a),(logQ(a*Math.exp(-2*h))-logQ(a*Math.exp(2*h)))/(2*h),1e-8)
+}
+close(ex.thermal(-1),1)
+close(ex.thermal(Math.log2(10)),10**.2)
+close(ex.hollow(0),Math.sqrt(.6))
+close(ex.hollow(.5)**2,93/140)
+close(ex.hollow(1),1)
+close(ex.stretchWindow(3),2)
+close(ex.stretchWindow(5),10/3)
+close(ex.osmotic(2),4.75682846001)
+for(const s of [100,1000,10000]){
+ const B=t=>t-Math.sqrt(t),u=1/Math.sqrt(s),h=.001
+ close(ex.local(u),s*(B(s+h)-B(s-h))/(4*h*B(s)),1e-8)
+ close(ex.secant(u),Math.log(B(4*s)/B(s))/(2*Math.log(4)))
+}
+for(let n=3;n<=24;n++){
+ let sum=0
+ for(let s=0;s<n;s++)sum+=s*(1-s/n)
+ close(ex.ringRatio(n)*n/12,sum/(2*n))
+}
+for(let j=100;j<=190;j++){
+ const h=j/100,top=ex.energy(ex.peak(h),h)
+ for(let m=1;m<=32;m++)assert(top>=ex.energy(m,h)-1e-12)
+}
+close(ex.peak(1.2),5)
+close(ex.relaxation(0,1),0)
+close(ex.relaxation(1,1),.2*(1-1/Math.E))
+close(ex.relaxation(10,.2),ex.relaxation(1,2))
+for(const item of items.slice(46)){
+ const {lo,hi,step,id,anchor,places:[dest]}=item
+ assert(html.includes('href="#'+dest+'"')&&html.includes('href="#'+anchor+'"'))
+ for(let i=0;i<=Math.round((hi-lo)/step);i++){
+  const data=charts.model(id,lo+i*step)
+  assert(!/NaN|Infinity|undefined/.test(JSON.stringify(data)),id)
+ }
+}
+console.log('Verified 16 additional models, exact limits, finite differences and all slider positions.')
 // Cross-check binomial weights by propagating probabilities from both neighbours.
 let walkProb=new Map([[0,1]])
 for(let n=1;n<=24;n++){
@@ -126,4 +194,4 @@ close(free/1000,100,7)
 close(ring/1000,15,1.2)
 close(pull/1000,charts.lang(1),.012)
 close(memory/1000,charts.lang(4),.01)
-console.log('Checked 46 atlas modules, 74 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})
+console.log('Checked 62 atlas modules, 90 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})

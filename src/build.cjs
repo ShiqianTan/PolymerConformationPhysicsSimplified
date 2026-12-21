@@ -35,9 +35,10 @@ const notes = read('推导.md').trim().split(/\n## /).slice(1).map(chunk=>{
  return {chapter:+chapter,title,ref,lines}
 })
 const atlas=require('./atlas.cjs')(read('图谱.md'))
-let pageNo=2, indexRows=''
+let pageNo=3
+const indexRows=['','']
 const pageFooter = (i,number,id='ch'+i) =>
- '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#steps">推导索引</a>　 /　'+names[i-1]+atlas.badge(id)+'<b>'+number+'</b></footer>'
+ '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#'+(i<=7?'steps':'steps2')+'">推导索引</a>　 /　'+names[i-1]+atlas.badge(id)+'<b>'+number+'</b></footer>'
 function noteBody(lines) {
  return lines.map(l=>{
   if(l.startsWith('### '))return '<h3>'+md(l.slice(4))+'</h3>'
@@ -56,7 +57,7 @@ function renderNotes(i) {
   const head='<b>'+label+'</b> '+title
   links+='<a href="#'+id+'">'+head+'</a>'
   const eq=ref.split(' · ').find(s=>s.startsWith('式 '))||'教学延伸'
-  indexRows+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
+  indexRows[i<=7?0:1]+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
   // Keep the introductory argument and its displayed equations together.
   const split=lines.findIndex(l=>l.startsWith('<!-- 续页 | '))
   const text=noteBody(split<0?lines:lines.slice(0,split))
@@ -135,10 +136,17 @@ for(let [i,seed] of [11,31,156].entries()){
 art+='</svg>'
 const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
 const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
-let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 59</a>　　 <a href="#quick">公式和概念速查 · 70</a>　　 <a href="#advanced">进阶专题 · 76</a>　　 <a href="#space">构象图谱 · 97</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
-const indexTitle='<h2>逐步推导索引</h2><p>左侧编号对应讲次与专题，右侧为原文相关式号和本书页码。点击标题即可跳转。</p>'
-const index='<div class="steps">'+indexRows+'</div>'
-printCover+='<div id="steps" class="page paper">'+indexTitle+index+'</div>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 76</a>　　 <a href="#quick">公式和概念速查 · 87</a>　　 <a href="#advanced">进阶专题 · 93</a>　　 <a href="#space">构象图谱 · 114</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+const stepLinks=rows=>'<div class="steps">'+rows+'</div>'
+const index=stepLinks(indexRows.join(''))
+for(const [j,rows] of indexRows.entries()){
+ const other=j?'<a href="#steps">← 第 01–07 讲</a>':'<a href="#steps2">第 08–16 讲 →</a>'
+ printCover+='<div id="'+(j?'steps2':'steps')+'" class="page paper noteIndex">'+
+   '<div class="meta"><em>逐步推导索引　/　'+(j+1)+' / 2</em>'+other+'</div>'+
+   '<h2>'+(j?'溶剂、拓扑与相变　08–16':'单链、散射与外力　01–07')+'</h2>'+
+   '<p>点击标题跳转。右侧列出原文式号和本书页码。教学延伸给出补充模型或算例。</p>'+
+   stepLinks(rows)+'<footer><a href="#paper">↑　全书目录</a>　 /　'+other+'<b>'+(j+2)+'</b></footer></div>'
+}
 const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+['spatial.js','visual-math.js','camera.js','ui.js'].map(read).join('\n')
 const content={
   repo,menu,source,credit,toc,main,printCover,js,index,count:notes.length,

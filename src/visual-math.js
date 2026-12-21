@@ -26,6 +26,50 @@ const visualMath=(()=>{
   })
  }
  const shared=(i,j)=>[min(i,j),abs(i-j)]
+ // The examples use dimensionless parameters unless a unit is shown.
+ const weighted=w=>sqrt(w*(1-w))
+ const smallBall=u=>sqrt(2/Math.PI)*u**3/3
+ function capture(u){
+  const h=u/96
+  let sum=u*u*exp(-u*u/2)
+  for(let i=1;i<96;i++){
+   const x=i*h
+   sum+=(i%2?4:2)*x*x*exp(-x*x/2)
+  }
+  return sqrt(2/Math.PI)*sum*h/3
+ }
+ const kuhn=x=>x===0?0:1+Math.expm1(-x)/x
+ const debye=x=>x<1e-4?1-x/3+x*x/12:2*(Math.expm1(-x)+x)/(x*x)
+ function discrete(y){
+  const h=y?Math.sin(y)/y:1
+  let sum=11
+  for(let s=1;s<=10;s++)sum+=2*(11-s)*h**s
+  return sum/121
+ }
+ const junction=u=>sqrt(400*u*(1-u)/3)
+ function plates(a){
+  let top=0,bottom=0
+  for(let p=1;p<=41;p+=2){
+   const term=exp(-(p*p-1)*a)
+   top+=term;bottom+=term/(p*p)
+  }
+  return 2*a*top/bottom
+ }
+ const thermal=x=>2**(max(x,0)/5)
+ const hollow=a=>a===1?1:sqrt(.6*(1-a**5)/(1-a**3))
+ const stretchWindow=x=>x<=0?x:x<5?2*x/3:x-5/3
+ const osmotic=h=>h**2.25
+ const local=u=>.5+u/(4*(1-u))
+ const secant=u=>.5+log((1-u/2)/(1-u))/(2*log(4))
+ const ringRatio=n=>1-1/n**2
+ const lever=x=>(x-.2)/.6
+ const energy=(m,h)=>3*(m**(2/3)-1)-h*(m-1)
+ function peak(h){
+  const c=(2/h)**3,lo=max(1,Math.floor(c)),hi=lo+1
+  return energy(lo,h)>=energy(hi,h)?lo:hi
+ }
+ const relaxation=(t,r)=>-.2*Math.expm1(-r*t)
+ const examples={weighted,smallBall,capture,kuhn,debye,discrete,junction,plates,thermal,hollow,stretchWindow,osmotic,local,secant,ringRatio,lever,energy,peak,relaxation}
  function model(id,v){
   const {chart,label,line,path,dot,svg}=library.pen(440,285)
   let stats,plot
@@ -44,7 +88,78 @@ const visualMath=(()=>{
    return plot
   }
   const rows=(...values)=>{stats=values}
-  if(id==='lattice'){
+  // The solid curve, cursor and values use the same model function.
+  function trace(title,xlabel,xt,yt,fn,ref){
+   const p=axes(title,xlabel,xt,yt)
+   p.curve(fn,sea)
+   if(ref)p.curve(ref,rust,'6 4')
+   p.cursor(v,fn(v),navy)
+   return p
+  }
+  const quarters=[0,.25,.5,.75,1]
+  if(id==='weights'){
+   trace('半径 / b','右端质量占比 w',quarters,[0,.1,.2,.3,.4,.5],weighted,()=>.5)
+   rows(['质心位置 / b',f(v)],['回转半径 / b',f(weighted(v))],['包围球半径 / b',.5])
+  }else if(id==='capture'){
+   const p=trace('球内概率','捕获半径 a / σ',[0,1,2,3,4],quarters,capture)
+   p.curve(smallBall,rust,'6 4',0,(1/smallBall(1))**(1/3))
+   rows(['积分概率',f(100*capture(v),2)+'%'],['小球首项',f(100*smallBall(v),2)+'%'],['高估 / 百分点',f(100*(smallBall(v)-capture(v)),2)])
+  }else if(id==='kuhn'){
+   trace('表观步长 / 2ℓₚ','轮廓长 L / ℓₚ',[0,10,20,30,40],quarters,kuhn,()=>1)
+   rows(['表观步长 / ℓₚ',f(2*kuhn(v))],['相对差',f(100*(1-kuhn(v)),2)+'%'],['有效步数',f(v/(2*kuhn(v)))])
+  }else if(id==='guinier'){
+   const p=trace('ln P','x = k²⟨Rɡ²⟩',[0,1,2,3,4],[-1.4,-1,-.5,0],x=>log(debye(x)),x=>-x/3)
+   const m=log(debye(v))/v
+   line(p.X(0),p.Y(0),p.X(v),p.Y(m*v),navy,2)
+   rows(['P(x)',f(debye(v),4)],['割线斜率',f(m,4)],['拟合半径比',f(sqrt(-3*m),4)])
+  }else if(id==='discrete'){
+   const ref=y=>debye(10*y*y/6)
+   const p=trace('归一化散射强度','波矢 kb',[0,2,4,6,8],quarters,discrete,ref)
+   line(56,p.Y(1/11),418,p.Y(1/11),grey,1.3,'3 4')
+   rows(['离散链',f(discrete(v),4)],['连续链',f(ref(v),4)],['自项',f(1/11,4)])
+  }else if(id==='series'){
+   const p=trace('接头位置 / nm','第一段占比 u',quarters,[-4,0,4,8,12],u=>8*u)
+   for(const sign of [-1,1])p.curve(u=>8*u+sign*junction(u),rust,'5 4')
+   rows(['第一段伸长 / nm',f(8*v)],['第二段伸长 / nm',f(8*(1-v))],['标准差 / nm',f(junction(v))])
+  }else if(id==='plates'){
+   trace('构象力 × 板距 / kBT','限域参数 a',[.05,.25,.5,.75,1],[0,.5,1,1.5,2.1],plates,x=>2*x)
+   rows(['模式求和',f(plates(v),4)],['最低模式',f(2*v)],['相对低估',f(100*(1-2*v/plates(v)),2)+'%'])
+  }else if(id==='thermal'){
+   trace('尺寸比 R / R₀','log₂ z',[-2,-1,0,1,2,3,4,5],[.75,1,1.25,1.5,1.75,2],thermal)
+   rows(['z',f(2**v)],['估算团数',f(4**v)],['尺寸比',f(thermal(v))])
+  }else if(id==='hollow'){
+   trace('回转半径 / 外半径','内外半径比 a',quarters,[.75,.8,.85,.9,.95,1],hollow,()=>sqrt(.6))
+   rows(['回转半径比',f(hollow(v),4)],['剩余体积',f(100*(1-v**3),2)+'%'],['壳厚 / 外半径',f(1-v)])
+  }else if(id==='window'){
+   const p=trace('log₂ (X / R₀)','log₂ y',[-2,0,2,4,5,7],[-2,0,2,4,6],stretchWindow)
+   for(const x of [0,5])line(p.X(x),47,p.X(x),229,grey,1.5,'4 4')
+   rows(['拉力 y',f(2**v)],['伸长 X / R₀',f(2**stretchWindow(v))],['局部斜率',v===0||v===5?'交叉点':v>0&&v<5?'2/3':'1'])
+  }else if(id==='osmotic'){
+   trace('渗透模量 K / K₀','浓度比 c / c₀',[1,2,3,4],[0,6,12,18,24],osmotic,x=>x)
+   rows(['模量比',f(osmotic(v))],['压缩率比',f(1/osmotic(v),4)],['K / Π',2.25])
+  }else if(id==='slope'){
+   const u=x=>10**(-x/2)
+   trace('有效指数','log₁₀ s',[2,3,4,5],[.5,.51,.52,.53],x=>local(u(x)),x=>secant(u(x)))
+   rows(['步数 s',f(10**v,1)],['局部指数',f(local(u(v)),5)],['两点指数',f(secant(u(v)),5)])
+  }else if(id==='ringSteps'){
+   const p=axes('离散值 / 连续值','环上步数 N',[3,6,12,18,24],[.88,.92,.96,1])
+   p.curve(()=>1,rust,'6 4')
+   for(let n=3;n<=24;n++)dot(p.X(n),p.Y(ringRatio(n)),n===v?5:2.6,n===v?rust:sea)
+   rows(['步间点积 / b²',f(-1/v,4)],['⟨Rɡ²⟩ / b²',f(v*ringRatio(v)/12,4)],['均方尺寸比',f(ringRatio(v),4)])
+  }else if(id==='lever'){
+   trace('所占比例','总体组成',[.2,.35,.5,.65,.8],quarters,lever,x=>.8*lever(x)/x)
+   const percent=x=>f(100*x,2)+'%'
+   rows(['富相体积',percent(lever(v))],['贫相体积',percent(1-lever(v))],['富相中的 A / 全部 A',percent(.8*lever(v)/v)])
+  }else if(id==='integer'){
+   const m=peak(v),p=axes('相对单球的自由能 / kBT','团簇链数 m',[1,2,4,6,8,10],[-7,-5,-3,-1,0,1,2.5])
+   p.curve(x=>energy(x,v))
+   for(let n=1;n<=10;n++)dot(p.X(n),p.Y(energy(n,v)),n===m?5:3,n===m?rust:navy)
+   rows(['连续峰位',f((2/v)**3)],['整数峰位',m],['势垒 / kBT',f(energy(m,v),4)])
+  }else if(id==='switchRate'){
+   const p=axes('松散态概率','时间 / s',[0,1,2,3,4,5],[0,.05,.1,.15,.2])
+   p.curve(t=>relaxation(t,v));p.curve(()=>.2,rust,'6 4');p.cursor(1,relaxation(1,v))
+   rows(['弛豫时间 / s',f(1/v)],['1 秒时 B 占比',f(100*relaxation(1,v),2)+'%'],['此时 ⟨Rɡ²⟩ / nm²',f(4+32*relaxation(1,v))])
+  }else if(id==='lattice'){
    const points=lattice(v),origin=v%2?0:points[v/2][1]
    const p=axes('终点概率','终点格数 m = X / b',[-25,-20,-10,0,10,20,25],[0,.1,.2,.3,.4,.5,.6])
    for(const [m,prob] of points)line(p.X(m),p.Y(0),p.X(m),p.Y(prob),m===0?rust:sea,8)
@@ -148,6 +263,6 @@ const visualMath=(()=>{
   // The ends of the probability bars must coincide with the tick values.
   return {svg:(id==='two'||id==='lattice')?svg().replaceAll('stroke-linecap="round"','stroke-linecap="butt"'):svg(),stats}
  }
- return {model,lang,variance,phase,lattice,shared}
+ return {model,lang,variance,phase,lattice,shared,examples}
 })()
 if(typeof module!=='undefined')module.exports=visualMath
