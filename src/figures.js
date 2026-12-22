@@ -19,7 +19,7 @@ function rms(n){
 const controls=[
  null,['步数 N',10,400,10,100],['弯曲程度 · 圆周占比 (%)',10,100,1,76],['距离 R / Rₑₑ',0,2.4,.01,.82],['链长 L / ℓₚ',.1,7,.1,2],
  ['波矢 kRɡ',0,12,.1,3],['拉力 fb / kBT',0,8,.1,2],['间距 D / b',5,24,1,14],['排除体积 v / b³',.2,2,.05,1],['链长倍数',1,100,1,16],
- ['拉力 fR₀ / kBT',3,6,.1,4],['浓度 c / c*',1,16,.5,4],['间隔 s',10,1000,10,100],['弧长比例 s / N',.02,.98,.01,.3],['每条链的格数 N',1,400,1,100],['过饱和度 S',2,6,.1,3],['自由能差 d',-5,5,.1,0]]
+ ['拉力 fR₀ / kBT',3,6,.1,4],['浓度 c / c*',1,16,.5,4],['间隔 s',10,1000,10,100],['弧长比例 s / N',.02,.98,.01,.3],['每条链的格数 N',1,400,1,100],['过饱和度 S',2,6,.1,3],['自由能差 d',-5,5,.1,0],['前进方向夹角 θ / °',15,165,5,60]]
 function rng(seed){return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)}
 const teal='#007871',rust='#c44e26',ink='#183854',grey='#607782',pale='#bdd4cf'
 const {exp,log,sqrt,cos,sin,PI,abs,pow}=Math,tau=2*PI
@@ -34,7 +34,7 @@ function draw(id,v,alt=0){
  const curve=(fn,c,w,d,N=180)=>path('M'+series(N,(t,i)=>pt(...fn(t,i))).join('L'),c,w,d)
  const mark=(x,y)=>{line(x,164,x,y,rust,1.2,'4 4');dot(x,y,5)}
  function plot(xmax,ymax,xt,yt,yname,xname,min=0){
-  const X=x=>52+480*(x-min)/(xmax-min),Y=y=>164-128*y/ymax
+  const X=x=>52+480*(x-min)/(xmax-min),Y=y=>164-128*(y-yt[0])/(ymax-yt[0])
   yt.forEach(y=>{line(52,Y(y),532,Y(y),'#dbe6e2');label(42,Y(y)+5,y,grey,'end',13)})
   line(52,30,52,164);line(52,164,532,164)
   xt.forEach(x=>{line(X(x),164,X(x),169);label(X(x),184,x,grey,'middle',13)})
@@ -77,7 +77,7 @@ function draw(id,v,alt=0){
  }else if(id===4){
   let {F,M,X,Y}=plot(7,1,[0,1,2,3,4,5,6,7],[0,.5,1],'切向相关','s / ℓₚ')
   F(x=>exp(-x));M(v,exp(-v));line(X(1),164,X(1),Y(exp(-1)),grey,1,'3 3');label(152,100,'1/e',grey)
-  stat='两端切向相关 '+n(exp(-v),3)+'　·　Rₑₑ / L = '+n(sqrt(2*(v-1+exp(-v)))/v,3)
+  stat='弧长 '+n(v*50,0)+' nm　·　两端切向相关 '+n(exp(-v),3)+'　·　Rₑₑ / L = '+n(sqrt(2*(v-1+exp(-v)))/v,3)
  }else if(id===5){
   let f=x=>x<.001?1:2*(Math.expm1(-x*x)+x*x)/x**4,h=x=>f(x)*(alt%2?x*x:1)
   let {F,M}=plot(12,alt%2?2:1,[0,2,4,6,8,10,12],alt%2?[0,1,2]:[0,.5,1],alt%2?'(kRɡ)² P(k)':'P(k)','kRɡ')
@@ -93,7 +93,8 @@ function draw(id,v,alt=0){
   let m=Math.floor(465/(2*r))
   for(let i=0;i<m;i++)blob(275+(2*i-m+1)*r,94,r,i)
   line(523,94-r,523,94+r,rust,1.6);label(539,99,'D',rust)
-  stat='每团约 '+v*v+' 步　·　限域代价主项 ≈ '+n(PI**2*10000/(6*v*v),1)+' kBT'
+  const cost=PI**2*10000/(6*v*v)
+  stat='每团约 '+v*v+' 步　·　ΔF ≈ '+n(cost,1)+' kBT　·　推力 ≈ '+n(2*cost/v)+' kBT / b'
  }else if(id===8){
   let {F,M}=plot(110,14,[30,50,70,90,110],[0,7,14],'F / (kBT)','R / b',30)
   let a=x=>x*x/1000,b=x=>v*1e6/x**3,f=x=>a(x)+b(x),x=(1.5e9*v)**.2
@@ -140,6 +141,14 @@ function draw(id,v,alt=0){
   let m=(4/log(v))**3,g=x=>6*x**(2/3)-x*log(v),top=Math.ceil(g(m)*1.18),max=Math.ceil(m*3)
   let {F,M}=plot(max,top,[0,Math.floor(m),Math.floor(2*m),max],[0,top/2,top],'ΔG / (kBT)','链数 m')
   F(g);M(m,g(m));stat='临界链数 ≈ '+n(m,1)+'　·　势垒 ≈ '+n(g(m),1)+' kBT'
+ }else if(id===17){
+  const q=cos(v*PI/180),{X,Y}=plot(10,1,[0,2,4,6,8,10],[-1,-.5,0,.5,1],'平均方向点积','间隔 s',0)
+  for(let j=0;j<=10;j++){
+   const t=q**j,c=t<0?rust:teal
+   line(X(j),Y(0),X(j),Y(t),c,3);dot(X(j),Y(t),4,c)
+  }
+  const ratio=(1+q)/(1-q)-2*q*(1-q**60)/(60*(1-q)**2)
+  stat='q = '+n(q,3)+'　·　C₆₀ = '+n(ratio,3)+'　·　C∞ = '+n((1+q)/(1-q),3)
  }else if(id===16){
   let p=1/(1+exp(v)),r=sqrt(4+32*p)
   let {X,Y}=plot(8,1,[0,2,4,6,8],[0,.5,1],'概率','Rɡ / nm')

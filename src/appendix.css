@@ -44,7 +44,8 @@
 @media print{
  #ch16 .sheet:last-of-type{break-after:page}
  #space .sheet:last-of-type{break-after:auto}
- .topic{margin-top:16px}
+ .hub .topic{margin-top:9px;padding-top:4px}
+ .hub .topic>a{line-height:1.65}
  .topic>a small{font-size:14px;color:var(--fire)}
  .lesson{font-size:14.6px;line-height:1.55}
  .lesson h2{font-size:24px;margin:9px 0}

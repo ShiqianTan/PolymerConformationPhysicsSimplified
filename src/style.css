@@ -31,7 +31,7 @@ h3{font-size:21px;margin:28px 0 10px;color:var(--sea)}
 h4{font-weight:500;font-size:19px;margin:6px 0 24px;color:var(--sea)}
 p{margin:12px 0}
 strong,b{color:var(--sea)}
-.toc{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:0 24px;font-size:15px;margin:20px 0}
+.toc{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(9,auto);grid-auto-flow:column;gap:0 24px;font-size:15px;margin:20px 0}
 .toc a{padding:6px 0;color:var(--navy);border-bottom:1px solid var(--edge)}
 .guide,.cite,figcaption{font-size:14px;line-height:1.75;color:#516972}
 .guide{background:#eef5f0;padding:14px}

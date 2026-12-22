@@ -12,8 +12,14 @@ for(let f of all('figure[data-i]')){
 for(const f of all('figure[data-lab],figure[data-deep]')){
  const source=f.dataset.deep?advanced:mathLabs
  const i=Number(f.dataset.deep||f.dataset.lab),slider=f.querySelector('input')
+ const download=f.closest('article').querySelector('.csv')
+ function syncCsv(){
+  if(download)download.href='data:text/csv;charset=utf-8,'+encodeURIComponent(mathLabs.csv(i,+slider.value))
+ }
+ syncCsv()
  let seed=0
  function update(){
+  syncCsv()
   f.querySelector('b').textContent=slider.value
   f.querySelector('.diagram').innerHTML=source.draw(i,+slider.value,seed)
  }
@@ -101,10 +107,10 @@ function show(){
   store('last',current)
   store('anchor',target?.matches('.dive,.lesson,.sheetRef,.plate,.instrument')?id:page.id)
  }
- const last=Number(store('last'))
+ const saved=document.getElementById(store('anchor'))
+ const last=saved?pages.indexOf(saved.closest('section')):Number(store('last'))
  if(pages[last]&&last){
-  $('#read').textContent=last>16?'继续读 · '+links[last].lastChild.textContent+' →':'继续读第 '+last+' 讲　→'
-  const saved=document.getElementById(store('anchor'))
+  $('#read').textContent=last>17?'继续读 · '+links[last].lastChild.textContent+' →':'继续读第 '+last+' 讲　→'
   $('#read').href='#'+(saved?.closest('section')===pages[last]?saved.id:pages[last].id)
  }
  document.title=pages[current].querySelector('h1,h2').textContent+' · 高分子构象物理'
@@ -122,8 +128,9 @@ bindViews()
 window.addEventListener('hashchange',show)
 window.addEventListener('scroll',progress,{passive:true})
 window.addEventListener('resize',progress)
-const terms=['','random walk FJC freely jointed chain','radius of gyration','Gaussian distribution','Kuhn length wormlike chain persistence length WLC','Debye scattering structure factor','Langevin entropic elasticity','confinement','Flory excluded volume','theta coil globule collapse','Pincus blob','semidilute overlap concentration','melt correlation hole','ring topology','Flory Huggins critical spinodal','nucleation','molecular individualism']
+const terms=['','random walk FJC freely jointed chain','freely rotating chain FRC fixed angle Flory','Gaussian distribution','Kuhn length wormlike chain persistence length WLC','radius of gyration','Debye scattering structure factor','Langevin entropic elasticity','confinement','Flory excluded volume','theta coil globule collapse','Pincus blob','semidilute overlap concentration','melt correlation hole','ring topology','Flory Huggins critical spinodal','nucleation','molecular individualism']
 const glossary={
+ 'frc-1':'freely rotating chain FRC characteristic ratio',
  'ch1-2':'random walk lattice binomial return probability 随机步行 漂移 偏置',
  'ch1-3':'random walk covariance mean squared displacement MSD diffusion 位置相关 均方位移',
  'ch2-1':'Rg radius of gyration', 'ch2-1-cont':'Rg radius of gyration 1/6',
@@ -131,6 +138,11 @@ const glossary={
  'ch3-1':'central limit theorem CLT Gaussian', 'ch3-1-cont':'Maxwell radial distribution P(R)',
  'ch2-4':'star polymer', 'ch3-2':'propagator diffusion equation Green function',
  'ch3-3':'segment density erfc', 'ch4-2':'bending stiffness Odijk',
+ 'ch3-5':'Lecture 2 equivalent Gaussian model bond vector Gaussian spring',
+ 'ch4-4':'Lecture 2 Flory characteristic ratio C∞ C_N superlink super bond',
+ 'ch4-3':'Lecture 2 worm-like chain worm like chain double stranded DNA dsDNA',
+ 'ch6-1':'Lecture 2 ideal chain under tension force extension',
+ 'ch7-3':'Lecture 2 ideal chain in confinement slit force',
  'ch6-2':'fluctuation response', 'ch6-3':'Marko Siggia',
  'ch7-2':'de Gennes tube', 'ch8-3':'renormalization group RG 重整化群',
  'ch11-2':'screening RPA random phase approximation', 'ch11-3':'solvent molecular weight',

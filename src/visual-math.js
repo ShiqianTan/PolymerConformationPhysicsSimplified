@@ -69,7 +69,9 @@ const visualMath=(()=>{
   return energy(lo,h)>=energy(hi,h)?lo:hi
  }
  const relaxation=(t,r)=>-.2*Math.expm1(-r*t)
- const examples={weighted,smallBall,capture,kuhn,debye,discrete,junction,plates,thermal,hollow,stretchWindow,osmotic,local,secant,ringRatio,lever,energy,peak,relaxation}
+ const gaussianProjection=u=>sqrt(3/(2*Math.PI))*exp(-1.5*u*u)
+ const characteristic=m=>3-4*(1-.5**m)/m // Freely rotating chain, cos θ = 1/2.
+ const examples={gaussianProjection,characteristic,weighted,smallBall,capture,kuhn,debye,discrete,junction,plates,thermal,hollow,stretchWindow,osmotic,local,secant,ringRatio,lever,energy,peak,relaxation}
  function model(id,v){
   const {chart,label,line,path,dot,svg}=library.pen(440,285)
   let stats,plot
@@ -97,7 +99,26 @@ const visualMath=(()=>{
    return p
   }
   const quarters=[0,.25,.5,.75,1]
-  if(id==='weights'){
+  if(id==='finiteFrc'){
+   const limit=q=>(1+q)/(1-q)
+   const ratio=q=>limit(q)-2*q*(1-q**10)/(10*(1-q)**2)
+   trace('特征比','平均投影 q',[-.8,-.4,0,.4,.8],[0,2,4,6,8,10],ratio,limit)
+   rows(['十步 C₁₀',f(ratio(v))],['长链 C∞',f(limit(v))],['差值 C₁₀ − C∞',f(ratio(v)-limit(v))])
+  }else if(id==='bondProjection'){
+   const p=trace('单轴概率密度','单步投影 u = z / b',[-1.6,-1,-.5,0,.5,1,1.6],[0,.2,.4,.6,.8],gaussianProjection)
+   for(const [lo,hi,y] of [[-1.6,-1,0],[-1,1,.5],[1,1.6,0]])p.curve(()=>y,rust,'6 4',lo,hi)
+   for(const x of [-1,1])line(p.X(x),p.Y(0),p.X(x),p.Y(.5),rust,1.5,'4 4')
+   const fixed=abs(v)<=1?.5:0
+   p.mark(v,fixed,rust)
+   rows(['高斯键密度',f(gaussianProjection(v),4)],['定长键密度',fixed],['两者的方差','1/3'])
+  }else if(id==='superbond'){
+   const p=axes('Flory 特征比 Cₘ','每组键数 m',[1,5,10,20,30,40],[1,1.5,2,2.5,3])
+   p.curve(()=>3,rust,'6 4')
+   for(let m=1;m<=40;m++)dot(p.X(m),p.Y(characteristic(m)),2.8,sea)
+   const c=characteristic(v)
+   p.cursor(v,c,navy)
+   rows(['特征比 Cₘ',f(c)],['均方根长度 / b₀',f(sqrt(v*c))],['均方尺寸低估',f(100*(1-c/3),2)+'%'])
+  }else if(id==='weights'){
    trace('半径 / b','右端质量占比 w',quarters,[0,.1,.2,.3,.4,.5],weighted,()=>.5)
    rows(['质心位置 / b',f(v)],['回转半径 / b',f(weighted(v))],['包围球半径 / b',.5])
   }else if(id==='capture'){

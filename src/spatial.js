@@ -23,8 +23,8 @@ const polymer3D=(()=>{
   const normal=()=>sqrt(-2*log(1-rand()))*cos(2*PI*rand())
   const gaussian=()=>list(3,()=>normal()/sqrt(3))
   // cos(theta) has density proportional to exp(k cos(theta)), relative to a chosen axis.
-  function direction(k=0,axis=[0,0,1]){
-   const a=rand()*2*PI,r=rand(),u=k===0?2*r-1:1+log(r+(1-r)*exp(-2*k))/k
+  function direction(k=0,axis=[0,0,1],projection){
+   const a=rand()*2*PI,r=rand(),u=projection??(k===0?2*r-1:1+log(r+(1-r)*exp(-2*k))/k)
    const transverse=sqrt(max(0,1-u*u)),x=transverse*cos(a),y=transverse*sin(a)
    if(!k&&axis[2]===1)return [x,y,u]
    const e=unit(cross(abs(axis[2])<.85?[0,0,1]:[0,1,0],axis))
@@ -136,6 +136,13 @@ const polymer3D=(()=>{
    tag(mu,ring?'闭合处':'条件均值');tag(p[v],'第 '+v+' 点',fire)
    if(!ring){dotAt(p[n],fire);guide(origin,p[n],ink)}
    stats(['两段步数',v+' + '+(n-v)],['距条件均值',b(dist(mu,p[v]))],['理论偏移均方根',b(sqrt(v*(1-v/n)))])
+  }else if(id==='fixedAngle'){
+   const q=cos(v*PI/180),d=[direction()]
+   while(d.length<60)d.push(direction(0,d.at(-1),q))
+   const p=chain(integrate(d),j=>j<=2?fire:sea)
+   ends(p)
+   const ratio=1+2*list(59,j=>(1-(j+1)/60)*q**(j+1)).reduce((a,b)=>a+b,0)
+   stats(['相邻方向点积',fixed(q,3)],['本次末端距',b(len(p.at(-1)))],['理论均方根',b(sqrt(60*ratio))])
   }else if(id==='memory'){
    const d=[direction()]
    for(let i=1;i<60;i++)d.push(direction(v,d.at(-1)))

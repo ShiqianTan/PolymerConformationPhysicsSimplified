@@ -6,12 +6,12 @@ const charts=require('./visual-math.js')
 const close=(x,y,tol=1e-9)=>assert(Math.abs(x-y)<tol,x+' ≠ '+y)
 const items=catalog(fs.readFileSync('src/图谱.md','utf8'))
 const html=fs.readFileSync('docs/index.html','utf8')
-assert.equal(items.length,62)
-assert.equal(items.filter(t=>t.kind==='3D').length,28)
+assert.equal(items.length,66)
+assert.equal(items.filter(t=>t.kind==='3D').length,29)
 const targets=items.flatMap(t=>t.places)
 assert.equal(new Set(targets).size,targets.length)
 const embeds=[...html.matchAll(/<article class="sheet (base|dive|lesson deep)"[^>]*>(.*?)<\/article>/gs)]
-assert.equal(embeds.length,16+54+20)
+assert.equal(embeds.length,17+57+20)
 for(const [,kind,body] of embeds){
  assert.equal((body.match(/class="instrument screen"/g)||[]).length,1)
  if(kind==='base')assert(body.includes('<canvas'))
@@ -32,8 +32,22 @@ for(const {id,lo,hi,step,v,kind,anchor} of items){
   for(const [x,y] of data.guides)assert(x.concat(y).every(Number.isFinite),id)
  }
 }
-// Verify the teaching examples independently of the chart traces (S47–S62).
+// Verify the teaching examples independently of the chart traces (S47–S64).
 const ex=charts.examples
+for(let m=1;m<=40;m++){
+ let sum=m
+ for(let s=1;s<m;s++)sum+=2*(m-s)*.5**s
+ close(ex.characteristic(m),sum/m)
+}
+let probability=0,secondMoment=0
+for(let i=-5000;i<5000;i++){
+ const u=(i+.5)/1000,w=ex.gaussianProjection(u)/1000
+ probability+=w
+ secondMoment+=u*u*w
+}
+close(probability,1)
+close(secondMoment,1/3)
+assert.equal(charts.model('bondProjection',1.2).stats[1][1],0)
 for(let j=1;j<100;j++){
  const w=j/100
  close(ex.weighted(w)**2,(1-w)*w*w+w*(1-w)**2)
@@ -95,11 +109,11 @@ for(const item of items.slice(46)){
  const {lo,hi,step,id,anchor,places:[dest]}=item
  assert(html.includes('href="#'+dest+'"')&&html.includes('href="#'+anchor+'"'))
  for(let i=0;i<=Math.round((hi-lo)/step);i++){
-  const data=charts.model(id,lo+i*step)
+  const data=(item.kind==='3D'?model:charts.model)(id,lo+i*step)
   assert(!/NaN|Infinity|undefined/.test(JSON.stringify(data)),id)
  }
 }
-console.log('Verified 16 additional models, exact limits, finite differences and all slider positions.')
+console.log('Verified 18 additional models, exact limits, finite differences and all slider positions.')
 // Cross-check binomial weights by propagating probabilities from both neighbours.
 let walkProb=new Map([[0,1]])
 for(let n=1;n<=24;n++){
@@ -126,6 +140,12 @@ function checkSteps(p,b=1){
  for(let i=1;i<p.length;i++)close(dist(p[i],p[i-1]),b)
 }
 for(let seed=0;seed<12;seed++){
+ for(const theta of [15,60,90,120,165]){
+  const p=model('fixedAngle',theta,seed).chains[0]
+  checkSteps(p)
+  const q=Math.cos(theta*Math.PI/180)
+  for(let j=1;j<60;j++)close(dot(sub(p[j],p[j-1]),sub(p[j+1],p[j])),q)
+ }
  const walk=model('walk',100,seed).chains[0]
  checkSteps(walk)
  assert.deepEqual(walk.slice(0,21),model('walk',20,seed).chains[0])
@@ -194,4 +214,4 @@ close(free/1000,100,7)
 close(ring/1000,15,1.2)
 close(pull/1000,charts.lang(1),.012)
 close(memory/1000,charts.lang(4),.01)
-console.log('Checked 62 atlas modules, 90 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})
+console.log('Checked 66 atlas modules, 94 chapter placements, 3D constraints and 1000-sample ensemble means', {free:free/1000,ring:ring/1000,pull:pull/1000,memory:memory/1000})

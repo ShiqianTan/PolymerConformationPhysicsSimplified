@@ -14,7 +14,9 @@ const mathLabs = (() => {
     ['扰动幅度 η₀',-1,1,.05,.6],
     ['第二模式系数 c',-2,2,.05,.7],
     ['终点 X',-6,6,2,2],
-    ['端点高度 h / σ',.05,2,.05,.5]
+    ['端点高度 h / σ',.05,2,.05,.5],
+    ['保留模式数 M',1,3,1,2],
+    ['限域参数 a',.02,1.5,.01,.5]
   ]
   // Brownian bridges at 96 equal intervals, each with both ends pinned to zero.
   function bridges(seed) {
@@ -47,6 +49,25 @@ const mathLabs = (() => {
       })
       const count=x=>walks.filter(w=>w[6]===x).length
       return {walks,count,prob:count(v)/64}
+    }
+    if(i===11){
+      const data=[1.5,1,.5]
+      const basis=(p,u)=>sin(p*PI*u)
+      const coeff=data.map((_,p)=>data.reduce((s,h,j)=>s+h*basis(p+1,(j+1)/4),0)/2)
+      const fit=u=>coeff.slice(0,v).reduce((s,c,j)=>s+c*basis(j+1,u),0)
+      const error=sqrt(data.reduce((s,h,j)=>s+(fit((j+1)/4)-h)**2,0)/data.length)
+      return {data,coeff,fit,error}
+    }
+    if(i===12){
+      const terms=Array.from({length:31},(_,j)=>{
+        const k=(2*j+1)*PI
+        return {k,amp:4*exp(-v*(2*j+1)**2)/k}
+      })
+      const density=u=>terms.reduce((s,{k,amp})=>s+amp*sin(k*u),0)
+      const Q=terms.reduce((s,{k,amp})=>s+2*amp/k,0)
+      const first=u=>terms[0].amp*sin(PI*u)
+      const Q1=2*terms[0].amp/PI
+      return {density,Q,first,Q1,error:1-Q1/Q}
     }
     const tracks=bridges(seed).map(w=>w.map(x=>x+v))
     const survivors=tracks.filter(w=>Math.min(...w)>0).length
@@ -176,6 +197,22 @@ const mathLabs = (() => {
       const b=axes(309,532,-7,7,0,20,[-6,-4,-2,0,2,4,6],[0,10,20],'路径数 · 终点 X')
       for(let x=-6;x<=6;x+=2)line(b.X(x),157,b.X(x),b.Y(model.count(x)),x===v?fire:sea,17)
       stat='符合条件 '+model.count(v)+' / 64 条　·　概率 '+fmt(100*model.prob,2)+'%'
+    }else if(i===11){
+      const a=axes(36,298,0,1,0,1.8,[0,.25,.5,.75,1],[0,.5,1,1.5],'拟合高度 · 位置 u')
+      a.curve(model.fit)
+      model.data.forEach((h,j)=>circle(a.X((j+1)/4),a.Y(h),5))
+      const b=axes(360,532,.5,3.5,0,1.5,[1,2,3],[0,.5,1,1.5],'系数 · 模式 p')
+      model.coeff.forEach((c,j)=>{
+        const x=b.X(j+1)
+        line(x,b.Y(0),x,b.Y(c),j<v?sea:faint,17)
+        label(x,b.Y(c)-6,fmt(c,3),ink,'middle',13)
+      })
+      stat='保留 '+v+' 项　·　采样点均方根误差 '+fmt(model.error,4)
+    }else if(i===12){
+      const a=axes(40,531,0,1,0,1.3,[0,.25,.5,.75,1],[0,.5,1],'未归一化权重密度 w · 位置 z / D')
+      a.curve(model.density,sea,3.2)
+      a.curve(model.first,fire,2,'5 4')
+      stat='Q = '+fmt(model.Q,5)+'　·　Q₁ = '+fmt(model.Q1,5)+'　·　相对低估 '+fmt(model.error*100,4)+'%'
     }else{
       const low=Math.min(-.5,...model.tracks.flat()),high=Math.max(2.5,...model.tracks.flat())
       const {X,Y}=axes(40,530,0,1,low,high,[0,.25,.5,.75,1],[0,1,2],'高度 z / σ　·　沿链位置 s / N')
@@ -186,6 +223,20 @@ const mathLabs = (() => {
     }
     return '<svg viewBox="0 0 560 190" aria-hidden="true">'+s+'</svg><output aria-live="polite">'+stat+'</output>'
   }
-  return {controls,compute,draw}
+  // Export the same teaching data used in each eigenfunction experiment.
+  function csv(i,v){
+    const m=compute(i,v)
+    const rows=i===11
+      ? [['u','height','modes','fit','residual'],...m.data.map((h,j)=>{
+          const u=(j+1)/4
+          return [u,h,v,m.fit(u),h-m.fit(u)]
+        })]
+      : [['a','u','w_31_odd','w_first','Q_31_odd','Q_first'],...Array.from({length:101},(_,j)=>{
+          const u=j/100
+          return [v,u,m.density(u),m.first(u),m.Q,m.Q1]
+        })]
+    return rows.map(row=>row.map(x=>typeof x==='number'?Number(x.toFixed(12)):x).join(',')).join('\r\n')
+  }
+  return {controls,compute,draw,csv}
 })()
 if(typeof module!=='undefined')module.exports=mathLabs

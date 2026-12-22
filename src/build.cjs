@@ -10,6 +10,7 @@ function equation(t){
  let rows=t.split(/,\\q(?:q)?uad\s*/)
  if(t.startsWith('\\frac{\\langle R^2'))rows=t.split(/(?=\\xrightarrow)/)
  if(t.startsWith('\\langle R^2\\rangle=2\\int'))rows=t.split(/(?==2L)/)
+ if(t.startsWith('(1-q)S='))rows=t.split(/(?==Nq-\\frac)/)
  if(t.startsWith('R_g^2='))rows=t.split(/(?==\\frac{1}{2M)/)
  if(t.startsWith('\\langle R_g^2\\rangle=\\frac{b^2}{M'))rows=t.split(/(?==\\frac{b\^2}\(M)/)
  if(t.startsWith('\\frac S2='))rows=t.split(/(?==\\frac{N\(N\+1\)})/)
@@ -24,8 +25,9 @@ function equation(t){
 }
 const num=i=>('0'+i).slice(-2)
 const [head,...chapters]=read('讲义.md').trim().split(/\n## /)
-const parts=['单链的尺寸与形状','拉伸、限域与溶剂','浓度与拓扑','混合与相变']
-const group=i=>i<=5?0:i<=10?1:i<=13?2:3
+const {ids,noteId}=require('./outline.cjs')
+const parts=['理想链模型','尺寸、散射与外力','溶剂与非理想链','浓度与拓扑','混合与相变']
+const group=i=>i<=4?0:i<=8?1:i<=11?2:i<=14?3:4
 const names=chapters.map(ch=>ch.split('\n')[1].slice(1).split(' | ')[0])
 const {illustrate}=require('./plots.cjs')
 const notes = read('推导.md').trim().split(/\n## /).slice(1).map(chunk=>{
@@ -37,8 +39,8 @@ const notes = read('推导.md').trim().split(/\n## /).slice(1).map(chunk=>{
 const atlas=require('./atlas.cjs')(read('图谱.md'))
 let pageNo=3
 const indexRows=['','']
-const pageFooter = (i,number,id='ch'+i) =>
- '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#'+(i<=7?'steps':'steps2')+'">推导索引</a>　 /　'+names[i-1]+atlas.badge(id)+'<b>'+number+'</b></footer>'
+const pageFooter = (i,number,id=ids[i]) =>
+ '<footer><a href="#paper">↑　全书目录</a>　 /　<a href="#'+(i<=8?'steps':'steps2')+'">推导索引</a>　 /　'+names[i-1]+atlas.badge(id)+'<b>'+number+'</b></footer>'
 function noteBody(lines) {
  return lines.map(l=>{
   if(l.startsWith('### '))return '<h3>'+md(l.slice(4))+'</h3>'
@@ -52,12 +54,12 @@ function renderNotes(i) {
  if(!items.length)throw Error('Missing notes: '+i)
  let links='',articles=''
  for(const [j,{title,ref,lines}] of items.entries()){
-  const id='ch'+i+'-'+(j+1),label=num(i)+'.'+(j+1)
+  const id=noteId(i,j+1),label=num(i)+'.'+(j+1)
   ++pageNo
   const head='<b>'+label+'</b> '+title
   links+='<a href="#'+id+'">'+head+'</a>'
   const eq=ref.split(' · ').find(s=>s.startsWith('式 '))||'教学延伸'
-  indexRows[i<=7?0:1]+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
+  indexRows[i<=8?0:1]+='<a href="#'+id+'">'+head+'<small>'+eq+'</small><span>'+pageNo+'</span></a>'
   // Keep the introductory argument and its displayed equations together.
   const split=lines.findIndex(l=>l.startsWith('<!-- 续页 | '))
   const text=noteBody(split<0?lines:lines.slice(0,split))
@@ -68,7 +70,7 @@ function renderNotes(i) {
   articles+='<article class="sheet dive" id="'+id+'"><div class="body">'+
     '<div class="meta"><em>逐步推导　'+label+'</em><span>'+ref+'</span></div>'+
     '<h2>'+title+'</h2>'+enriched+illustrate(id)+'</div>'+pageFooter(i,pageNo,id)+
-    (split<0?'<a class="back screen" href="#ch'+i+'">↑ 返回第 '+num(i)+' 讲</a>':
+    (split<0?'<a class="back screen" href="#'+ids[i]+'">↑ 返回第 '+num(i)+' 讲</a>':
      '<a class="back screen" href="#'+id+'-cont">继续推导 ↓</a>')+'</article>'
   if(split>=0){
    const subtitle=lines[split].slice('<!-- 续页 | '.length,-4)
@@ -85,18 +87,19 @@ function renderNotes(i) {
 let menu='',toc='',main=''
 chapters.forEach((ch,j)=>{
  const i=j+1,[title,info,...lines]=ch.trim().split('\n').filter(Boolean)
- const [name,ref]=info.slice(1,-1).split(' | '),link='<a href="#ch'+i+'"><b>'+num(i)+'</b>'+name+'</a>'
- if([1,6,11,14].includes(i))menu+='<small>'+['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][group(i)]+'　'+parts[group(i)]+'</small>'
+ const [name,ref]=info.slice(1,-1).split(' | '),link='<a href="#'+ids[i]+'"><b>'+num(i)+'</b>'+name+'</a>'
+ if([1,5,9,12,15].includes(i))menu+='<small>'+['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][group(i)]+'　'+parts[group(i)]+'</small>'
  menu+=link
- toc+=link.replace(name+'</a>',title+'</a>')
+ toc+=link.replace(name+'</a>',(i<=4?name+' · '+['独立步','固定键角','有效键与弹簧','持续长度'][j]:title)+'</a>')
  const overview=++pageNo
  const more=renderNotes(i)
- let out='<section class="page" id="ch'+i+'"><div class="inner"><article class="sheet base"><div class="body"><div class="meta"><em>'+num(i)+'　'+name+'</em><span>'+ref+'</span></div><h2>'+title+'</h2>'
+ let out='<section class="page" id="'+ids[i]+'"><div class="inner"><article class="sheet base"><div class="body"><div class="meta"><em>'+num(i)+'　'+name+'</em><span>'+ref+'</span></div><h2>'+title+'</h2>'
  lines.forEach(l=>{
   if(l.startsWith('### '))out+='<h3>'+md(l.slice(4))+'</h3>'
   else if(l.startsWith('<!--')){
-   let [lab,min,max,step,v]=controls[i]
-   out+='<figure data-i="'+i+'"><div class="diagram">'+draw(i,v)+'</div><div class="control"><label for="slider'+i+'">'+lab+'　<b>'+v+'</b></label><input id="slider'+i+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'+([1,5].includes(i)?'<button>'+(i===1?'换个构象':'切换纵轴')+'</button>':'')+'</div>'
+   const fig=Number(l.match(/fig:(\d+)/)[1])
+   let [lab,min,max,step,v]=controls[fig]
+   out+='<figure data-i="'+fig+'"><div class="diagram">'+draw(fig,v)+'</div><div class="control"><label for="slider'+i+'">'+lab+'　<b>'+v+'</b></label><input id="slider'+i+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'+([1,5].includes(fig)?'<button>'+(i===1?'换个构象':'切换纵轴')+'</button>':'')+'</div>'
   }else if(l.startsWith('**参考'))out+='<details><summary>查看答案</summary><div>'+md(l.slice(8))+'</div></details></aside>'
   else if(l.startsWith('**想'))out+='<aside>'+md(l)
   else if(l.startsWith('*'))out+='<figcaption>'+md(l.slice(1,-1))+'</figcaption></figure>'
@@ -104,11 +107,11 @@ chapters.forEach((ch,j)=>{
   else if(l.startsWith('$$'))out+=equation(l.slice(2,-2))
   else out+='<p>'+md(l)+'</p>'
  })
- out=out.replace('</figure>',()=>'</figure>'+atlas.inline('ch'+i))
+ out=out.replace('</figure>',()=>'</figure>'+atlas.inline(ids[i]))
  out=out.replace('</h2>','</h2>'+more.links)
  out+='</div>'+pageFooter(i,overview)+'</article>'+more.articles
- const prev=i===1?'#top':'#ch'+(i-1)
- const next=i===chapters.length?'#toolbox':'#ch'+(i+1)
+ const prev=i===1?'#top':'#'+ids[i-1]
+ const next=i===chapters.length?'#toolbox':'#'+ids[i+1]
  out+='<div class="pager screen"><a href="'+prev+'">←　'+(names[j-1]||'全书目录')+'</a><a href="'+next+'">'+(names[j+1]||'数学工具箱')+'　→</a></div>'
  main+=out+'</div></section>'
 })
@@ -136,21 +139,21 @@ for(let [i,seed] of [11,31,156].entries()){
 art+='</svg>'
 const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
 const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
-let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 16 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　先读 01、02、03、06、08、09 六讲。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 76</a>　　 <a href="#quick">公式和概念速查 · 87</a>　　 <a href="#advanced">进阶专题 · 93</a>　　 <a href="#space">构象图谱 · 114</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 17 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　从 01–04 的四种链模型读起，再看 07 拉伸和 08 限域。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 80</a>　　 <a href="#quick">公式和概念速查 · 93</a>　　 <a href="#advanced">进阶专题 · 99</a>　　 <a href="#space">构象图谱 · 120</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
 const stepLinks=rows=>'<div class="steps">'+rows+'</div>'
 const index=stepLinks(indexRows.join(''))
 for(const [j,rows] of indexRows.entries()){
- const other=j?'<a href="#steps">← 第 01–07 讲</a>':'<a href="#steps2">第 08–16 讲 →</a>'
+ const other=j?'<a href="#steps">← 第 01–08 讲</a>':'<a href="#steps2">第 09–17 讲 →</a>'
  printCover+='<div id="'+(j?'steps2':'steps')+'" class="page paper noteIndex">'+
    '<div class="meta"><em>逐步推导索引　/　'+(j+1)+' / 2</em>'+other+'</div>'+
-   '<h2>'+(j?'溶剂、拓扑与相变　08–16':'单链、散射与外力　01–07')+'</h2>'+
+   '<h2>'+(j?'溶剂、拓扑与相变　09–17':'链模型、测量与外力　01–08')+'</h2>'+
    '<p>点击标题跳转。右侧列出原文式号和本书页码。教学延伸给出补充模型或算例。</p>'+
    stepLinks(rows)+'<footer><a href="#paper">↑　全书目录</a>　 /　'+other+'<b>'+(j+2)+'</b></footer></div>'
 }
 const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+['spatial.js','visual-math.js','camera.js','ui.js'].map(read).join('\n')
 const content={
   repo,menu,source,credit,toc,main,printCover,js,index,count:notes.length,
-  route:[1,2,3,6,8,9].map(i=>'<a href="#ch'+i+'">'+num(i)+' '+names[i-1]+'</a>').join(' → '),
+  route:[1,2,3,4].map(i=>'<a href="#'+ids[i]+'">'+num(i)+' '+names[i-1]+'</a>').join(' → '),
   licenses:read('../LICENSE.md')+'\nKaTeX '+katex.version+'\n'+read('KaTeX-LICENSE.txt'),
   css:css+'\n'+read('style.css')+'\n'+read('reader.css')+'\n'+read('appendix.css')+'\n'+read('advanced.css')+'\n'+read('atlas.css')
 }
