@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flory 排除体积理论在各维度有多准？ · 一条链有多大？</title>
+<meta name="description" content="从 Flory 自由能出发，理解三维偏差、四维对数修正，用自回避行走模拟和高维枚举检验尺寸标度。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#193344;font:17px/1.88 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#006d70;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#b34325}
+header{background:#edf6f4;border-bottom:1px solid #dbe9e7}
+header div{margin:auto;max-width:1160px;padding:19px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header a{font-size:15px;text-decoration:none}header b{margin-right:auto}header .lab{background:#066f70;color:#fff;padding:6px 16px;border-radius:8px}
+main{display:grid;grid-template-columns:210px minmax(0,825px);gap:60px;margin:auto;max-width:1160px;padding:44px 28px 90px}
+nav{align-self:start;position:sticky;top:22px;font-size:15px}nav a{display:block;text-decoration:none;padding:6px 0}
+nav b{font-size:14px;color:#526671}nav hr{margin:14px 0;border:none;border-top:1px solid #dbe4e8}
+article{min-width:0;overflow-wrap:break-word}h1,h2,h3,h4{line-height:1.46;letter-spacing:-.025em;scroll-margin-top:18px}
+h1{font-size:clamp(27px,3.4vw,37px);margin:0 0 24px}h2{font-size:26px;margin:48px 0 18px;padding-top:26px;border-top:1px solid #dbe4e8}h3{margin-top:32px;font-size:21px}
+table{border-collapse:collapse;font-size:15px;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #dae4e8}th{background:#eff6f6;color:#115b61}figure{margin:1.5em 0}img{display:block;max-width:100%;height:auto;border-radius:10px}figcaption{font-size:14px;text-align:center;color:#496176}li{margin:9px 0}
+pre,div.sourceCode{max-width:100%;overflow:auto}pre{font:14px/1.8 Menlo,monospace;background:#f4f7f9;border-radius:8px;padding:20px}math{font-family:"Cambria Math","STIX Two Math",math}
+math[display=block]{display:block;overflow-x:auto;padding:10px;margin:1em 0;background:#f7fafb}math[display=inline]{font-size:1.04em}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid #dbe4e8}
+@media(max-width:920px){main{display:block;padding:22px 5% 55px}nav{position:static;margin-bottom:25px;display:flex;flex-wrap:wrap;gap:4px 15px}nav b,nav hr,nav .aux{display:none}nav a{padding:0;font-size:14px}header div{padding:14px 5%;gap:8px 14px}header b{width:100%}table{display:block;overflow-x:auto}td,th{min-width:95px}body{font-size:16px}h2{font-size:23px}h3{font-size:19px}}
+@media print{header,nav,footer{display:none}main{display:block;padding:0}body{font-size:11pt}figure,table{break-inside:avoid}h2,h3{break-after:avoid}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body id="top">
+<header><div><b>一条链有多大？　高分子构象物理</b>
+<a href="../index.html#ch8">回到第 9 讲</a>
+<a href="SAW_1D-4D.mp4">轨迹视频</a>
+<a class="lab" href="lab.html">打开自回避行走实验 →</a>
+</div></header>
+<main>
+<nav aria-label="讲义导航">
+<b>专题目录</b>
+<a href="#s1">01　各维度的尺寸指数</a>
+<a href="#s2">02　三维偏差有多大</a>
+<a href="#s3">03　Flory 公式的推导</a>
+<a href="#s4">04　其他维度的证据</a>
+<a href="#s5">05　偏差的物理原因</a>
+<a href="#s6">06　枢轴算法与伪代码</a>
+<a href="#s7">07　五维和六维的检验</a>
+<hr>
+<a class="aux" href="lab.html">交互实验 ↗</a>
+<a class="aux" href="SAW_atlas.png">高清构象图谱</a>
+<a class="aux" href="https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified/tree/main/experiments/flory-saw">代码与数据</a>
+</nav>
+<article>
+<!-- ARTICLE -->
+<footer><a href="#top">返回顶部</a>　　 <a href="lab.html">观察一次真实的枢轴变换 →</a></footer>
+</article></main>
+</body></html>

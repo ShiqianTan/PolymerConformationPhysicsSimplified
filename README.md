@@ -17,6 +17,12 @@
 | [03 高斯链](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3) | 独立高斯步，键长可变 | [为什么一段链像弹簧？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-5) · [怎样合并相关的键？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4-4) |
 | [04 蠕虫链 WLC](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4) | 轮廓不可伸长，弯曲有能量代价 | [怎样用持续长度描述双链 DNA？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4-3) |
 
+## 第 9 讲拓展实验　Flory 理论在各维度有多准？
+
+三维中，为什么简单估算给出 0.6，模拟却接近 0.588？从[独立中文讲义](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/flory-saw/)了解排除体积、四维对数修正和枢轴算法，再打开[自回避行走实验](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/flory-saw/lab.html)。选「逐次尝试」查看二维链的一次碰撞，或切换四维的六种投影，比较投影重合与真实自交。
+
+[讲义源码与五维、六维短链检验](experiments/flory-saw/README.md)　[模拟数据与复现](experiments/flory-saw/SAW/trajectory_10min/README.md)　[构象图谱](docs/flory-saw/SAW_atlas.png)　[46 秒视频](docs/flory-saw/SAW_1D-4D.mp4)
+
 ## Lecture 2 · 从单个键到整条链的力
 
 | 课堂问题 | 阅读入口 | PDF 页码 |

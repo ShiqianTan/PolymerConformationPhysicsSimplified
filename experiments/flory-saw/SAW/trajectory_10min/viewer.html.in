@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自回避行走 · 四个维度的模拟轨迹</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#142f43;font:15px/1.58 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1520px;margin:auto;padding:24px 3% 50px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,36px);letter-spacing:-.04em}h2{font-size:24px}h3{font-size:18px}small,.sub,footer{color:#536b7b;font-size:14px}b{font-weight:650}
+header,.row,.bar,.line,.foot,.ctrl,.label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.foot,.line,.label{justify-content:space-between}
+header{margin:0 0 18px}header .sub{margin-top:2px}header aside{text-align:right;font-size:13px;color:#597080}header aside b{font-size:20px;color:#007978}
+button,select{font:inherit;font-weight:520;color:#243f53;background:#fff;border:1px solid #cfdae0;padding:7px 13px;border-radius:8px;cursor:pointer}button:hover,select:hover{border-color:#007978;color:#007978}
+button.active,#play{background:#066f70;border-color:#066f70;color:white}#play{min-width:86px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #54c5be}input[type=range]{accent-color:#007778;cursor:pointer;margin:0;min-width:70px}.bar{justify-content:space-between;gap:10px}.ctrl{gap:7px}.line{margin:14px 0 10px}.line input{flex:1}.frame{min-width:198px;text-align:right;font-size:14px}
+#caption{min-height:26px;margin-bottom:12px;font-size:14px;color:#456072}
+.white,article,.chart{background:white;border-radius:15px;border:1px solid #e0e7eb}
+#oned{padding:12px 18px;display:flex;gap:17px;align-items:center;margin-bottom:12px}
+#oned .track{height:5px;flex:1;position:relative;margin:0 10px;background:#edf1f4}
+#oned .track div{height:100%;position:relative;background:linear-gradient(90deg,#008f89,#256eb5,#654bb0,#b74177,#e95c22)}
+.track div:before,.track div:after{content:'';position:absolute;top:-4px;left:-6px;height:13px;width:13px;border-radius:100%;background:#00877f}.track div:after{left:auto;right:-6px;background:#df5428}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{padding:14px 16px 10px;min-width:0;position:relative}
+.tag{font-size:22px;line-height:1.2;letter-spacing:-.03em;margin-right:8px;color:var(--accent,#162f44)}.label{gap:4px;min-height:36px}.label b{display:flex;align-items:center}.label select,.label button{font-size:13px;padding:5px 8px}.label button{border:none;background:#eef3f6}
+canvas{display:block;width:100%;height:clamp(250px,25vw,395px)}canvas.interact{touch-action:none;cursor:grab}canvas.interact:active{cursor:grabbing}
+.foot{font-size:13px;border-top:1px solid #e6edef;padding:9px 0 0;color:#4c6273;gap:4px}.foot strong{font-size:18px;color:#15344c}.txt{font-size:13px;min-height:27px;color:#566f7c}.micro{height:57px;cursor:crosshair;touch-action:none}.key{display:flex;align-items:center;gap:8px;color:#496473;font-size:13px;flex-wrap:wrap;margin:13px 0 12px}.grad{height:5px;width:85px;border-radius:3px;background:linear-gradient(90deg,#008f89,#256eb5,#654bb0,#b74177,#e95c22)}
+#sw{width:120px}label{display:inline-flex;align-items:center;gap:6px;font-size:14px}input{accent-color:#007778}
+.small{font-size:12px;color:#5a7080}.extra{margin:12px 0;gap:8px}
+section{margin-top:32px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.chart{padding:18px}.chart canvas{height:265px}.chart .sub{min-height:46px}.stats{overflow:auto;padding:6px 14px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}th{font-weight:550;color:#486477}td,th{padding:11px 10px;border-bottom:1px solid #e7eef1}tr:last-child td{border:none}td:first-child,th:first-child{text-align:left}footer{margin-top:16px}summary{cursor:pointer;font-weight:600}
+@media(max-width:940px){.grid{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}header aside{text-align:left}article:last-child{grid-column:1/-1}canvas{height:315px}.sub,small{font-size:13px}}
+@media(max-width:660px){.grid{grid-template-columns:1fr}.frame{min-width:100%;text-align:left}header{gap:5px}header aside{display:none}.bar{gap:10px}button,select{padding:7px 9px;font-size:14px}.chart{padding:13px}#oned .small{display:none}article{padding:12px}#oned{font-size:13px;padding:11px}.charts canvas{height:230px}.line{gap:8px}.ctrl{gap:5px}main{padding-top:15px}}
+#allplanes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+#allplanes button{padding:9px 10px;border:1px solid #e0e7eb;text-align:left;border-radius:12px}
+#allplanes canvas{width:100%;height:155px}#allplanes button.chosen{border-color:#007778;box-shadow:inset 0 0 0 1px #007778}
+#allplanes button span{display:block;font-size:12px;color:#516879}#atframe{font-size:14px;color:#516879}
+@media(max-width:1120px){#allplanes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#allplanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<nav style="margin-bottom:10px"><a style="color:#066f70" href="https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/flory-saw/#s6">← 阅读算法与伪代码</a></nav>
+<header><div><h1>自回避行走的四个维度</h1><p class="sub">沿链查看格点，或逐次检查一次枢轴变换为什么被接受或拒绝。</p></div><aside><b id="run"></b><br>主模拟每组 24 条独立链 · 另加 32,768 步展示组</aside></header>
+<div class="bar">
+<div class="ctrl" id="modes"><button data-m="0" class="active">沿链描绘</button><button data-m="1">构象回放</button><button data-m="2">逐次尝试</button></div>
+<div class="ctrl"><label>链长 N <select id="size"></select></label><label>速度 <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div>
+<div class="line"><button id="play">▶ 播放</button><button id="prev" aria-label="上一步">−1</button><button id="next" aria-label="下一步">+1</button><input aria-label="轨迹进度" type="range" id="seek" min="1" value="512"><span class="frame" id="stamp"></span></div>
+<p id="caption"></p>
+<div id="oned" class="white"><b><span class="tag">1D</span>直链</b><div class="track"><div id="straight"></div></div><span class="small">严格自回避，只能向左或向右</span><span id="r1"></span></div>
+<div class="grid" id="grid"></div>
+<div class="row extra"><div class="ctrl"><button id="rotate">旋转视角</button><button id="reset">重置视角</button><label>四维 XW 角 <input type="range" min="-180" max="180" value="38" id="sw"></label><span id="angle">38°</span></div>
+<div class="ctrl"><label><input type="checkbox" id="chord" checked>端到端连线</label><label><input type="checkbox" id="scale">二维至四维同一比例尺</label><button id="save">导出坐标</button><button id="savepic">保存图片</button></div></div>
+<div class="key">起点 <span class="grad"></span> 末端　<span>蓝灰虚线连接两端。拖动三维、四维图形可改变视角。下方小图是末端距，点击可定位构象。</span></div>
+<div class="sub">距离按原始维度计算，单位为格距。投影中的交叉不表示自交。各维度默认分别缩放，图中构象来自第 1 条独立链。采样序号不代表物理时间。</div>
+<section>
+<div class="row"><h2>四维链在六个平面上的投影</h2><span id="atframe"></span></div>
+<p class="sub">下方六幅图来自同一构象。每幅图只保留两个坐标，多个四维格点可能投到同一点。点击小图可切换上方四维主视图。</p>
+<div id="allplanes"></div>
+</section>
+<section>
+<div class="row"><h2>从构象到标度指数</h2><small>统计覆盖主模拟的 576 条链，与上方播放进度无关。</small></div>
+<div class="charts">
+<div class="chart"><h3>链长翻倍，尺寸如何增长？</h3><p class="sub">均方根末端距随链长的变化。两轴均为对数刻度，斜率对应有效指数。</p><canvas id="loglog"></canvas></div>
+<div class="chart"><h3>四维偏离理想链的程度</h3><p class="sub" id="why4"></p><canvas id="ratio"></canvas></div></div>
+<div class="stats white"><table><thead><tr><th>维度</th><th>Flory 主幂</th><th>全部链长的纯幂拟合</th><th>只用 N ≥ 1,024</th><th>三维修正拟合</th></tr></thead><tbody id="fitrows"></tbody></table></div>
+<footer id="notes"></footer>
+<details><summary>各链长的均方末端距与四阶矩比</summary><div class="stats white"><table id="raw"></table></div></details>
+</section></main>
+<script>
+"use strict";
+const data=__DATA__;
+const $=x=>document.getElementById(x),fmt=x=>x.toLocaleString("en-US"),dims=[2,3,4], colors=["","#536d7d","#007c7a","#5053b3","#a4446d"];
+const planes=['任意角度','XY','XZ','XW','YZ','YW','ZW'];
+$('run').textContent=fmt(data.reps*24*600000/10000)+' 万次正式尝试';
+$('size').innerHTML=data.lengths.map(n=>'<option value="'+n+'">'+fmt(n)+'</option>').join('');
+$('size').value=512;
+let n=512,mode=0,index=512,snapshot=0,playing=false,spin=false,last=0,due=0;
+let yaw=[0,0,0,.72,.72],pitch=[0,0,0,-.51,-.51],alpha=38*Math.PI/180;
+let cache={},autoScale={},trace={},sets={},drag=null;
+const pal=[[0,144,139],[29,110,184],[87,75,174],[186,64,116],[235,101,31]];
+const gradient=Array.from({length:160},(_,i)=>{let x=i/159*4,k=Math.min(3,Math.floor(x));return 'rgb('+pal[k].map((c,j)=>Math.round(c+(pal[k+1][j]-c)*(x-k))).join(',')+')'});
+for(let d of dims){
+  let a=document.createElement('article'); a.style.setProperty('--accent',colors[d]);
+  a.innerHTML='<div class="label"><b><span class="tag">'+d+'D</span>'+['','','二维平面','三维投影','四维投影'][d]+'</b>'+(d==4?'<select id="plane" aria-label="四维投影平面">'+planes.map(x=>'<option>'+x+'</option>').join('')+'</select>':d==3?'<small>拖动旋转</small>':'<small>原始平面</small>')+'</div><canvas id="p'+d+'" aria-label="'+d+' 维链构象"></canvas><div class="foot" id="f'+d+'"></div><div class="txt" id="tx'+d+'"></div><canvas class="micro" id="t'+d+'" aria-label="末端距轨迹"></canvas>';
+  $('grid').appendChild(a);
+  const el=$('p'+d);
+  if(d>2){
+    el.className='interact';
+    el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];stopSpin();if(d==4)$('plane').selectedIndex=0};
+    el.onpointermove=e=>{if(!drag||!el.hasPointerCapture(e.pointerId))return;yaw[d]+=(e.clientX-drag[0])*.012;pitch[d]+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];draw()};
+    el.onlostpointercapture=()=>drag=null;
+  }
+  $('t'+d).onclick=e=>{let a=e.target.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(1,(e.clientX-a.left)/a.width))*(trace[d].length-1));pause();if(mode==0){snapshot=v;index=n}else index=v+1;draw()};
+}
+function decode(s,d){
+  let a=new Int16Array((s.length+1)*d);
+  for(let j=0;j<s.length;j++){
+    let k=s.charCodeAt(j)-70;
+    for(let z=0;z<d;z++)a[(j+1)*d+z]=a[j*d+z];
+    a[(j+1)*d+Math.abs(k)-1]+=Math.sign(k);
+  }return a
+}
+function distance(p,d,i){let r=0;for(let k=0;k<d;k++)r+=p[i*d+k]**2;return Math.sqrt(r)}
+function load(){
+  cache={};trace={};snapshot=0;
+  for(let d of dims){
+    sets[d]=mode==2?data.moves[d].map(m=>m[2]):data.paths[d][n];
+    cache[d]=sets[d].map(s=>decode(s,d));trace[d]=cache[d].map(p=>distance(p,d,n));
+  }
+  $('seek').max=mode==0?n:sets[2].length;
+  index=mode==0?n:1;
+}
+function canvas(id){
+  let c=$(id),w=c.clientWidth,h=c.clientHeight,ratio=Math.min(2,window.devicePixelRatio||1);
+  if(c.width!=Math.round(w*ratio)||c.height!=Math.round(h*ratio)){c.width=Math.round(w*ratio);c.height=Math.round(h*ratio)}
+  let g=c.getContext('2d');g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';
+  return [g,w,h]
+}
+function project(p,d){
+  let a=new Float64Array(2*(n+1)),plane=$('plane').selectedIndex;
+  const s=Math.sin(yaw[d]),c=Math.cos(yaw[d]),v=Math.sin(pitch[d]),u=Math.cos(pitch[d]),ca=Math.cos(alpha),sa=Math.sin(alpha);
+  let ii=plane?'XYZW'.indexOf(planes[plane][0]):0,jj=plane?'XYZW'.indexOf(planes[plane][1]):1;
+  for(let i=0;i<=n;i++){
+    let j=i*d,x=p[j],y=p[j+1],z=p[j+2];
+    if(d==4&&plane){x=p[j+ii];y=p[j+jj]}
+    else if(d>=3){
+      if(d==4){let w=p[j+3];y=.891568*y+.452886*(sa*x+ca*w);x=ca*x-sa*w}
+      y=u*y-v*(s*x+c*z);x=c*x-s*z
+    }
+    a[2*i]=x;a[2*i+1]=-y
+  }return a
+}
+function bounds(a,b){
+  let lo=Infinity,hi=-Infinity,top=Infinity,btm=-Infinity;
+  for(let p of b?[a,b]:[a])for(let i=0;i<p.length;i+=2){lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i]);top=Math.min(top,p[i+1]);btm=Math.max(btm,p[i+1])}
+  return [(lo+hi)/2,(top+btm)/2,Math.max(.1,hi-lo),Math.max(.1,btm-top)]
+}
+function path(g,p,from,to,color,width){
+  g.lineWidth=width;g.strokeStyle=color;g.beginPath();g.moveTo(p[2*from],p[2*from+1]);for(let j=from+1;j<=to;j++)g.lineTo(p[2*j],p[2*j+1]);g.stroke()
+}
+function dot(g,x,y,r,c){
+  g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=c;g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke()
+}
+function mini(d,idx){
+  let [g,w,h]=canvas('t'+d),a=trace[d],m=Math.max(...a);
+  let pts=a.flatMap((y,i)=>[4+(w-8)*i/(a.length-1),h-6-(h-12)*y/m]);
+  path(g,pts,0,a.length-1,'#c0cdd7',1.2);path(g,pts,0,idx,colors[d],1.5);dot(g,pts[2*idx],pts[2*idx+1],4,colors[d])
+}
+let planeCache='';
+for(let j=1;j<=6;j++){
+ const button=document.createElement('button');button.innerHTML='<b>'+planes[j]+'</b><canvas id="c'+j+'"></canvas><span id="q'+j+'"></span>';
+ button.onclick=()=>{stopSpin();$('plane').selectedIndex=j;draw();$('p4').scrollIntoView({block:'center',behavior:'smooth'})};
+ $('allplanes').appendChild(button)
+}
+function projections(ix,k){
+ const id=[mode,n,ix,k,window.innerWidth].join('-');
+ for(let j=1;j<=6;j++)$('c'+j).parentElement.classList.toggle('chosen',j===$('plane').selectedIndex);
+ if(id==planeCache)return;planeCache=id;
+ const p=cache[4][ix];$('atframe').textContent='四维原始路径 · '+fmt(k+1)+' 个不同格点';
+ for(let j=1;j<=6;j++){
+   const [g,w,h]=canvas('c'+j),ii='XYZW'.indexOf(planes[j][0]),jj='XYZW'.indexOf(planes[j][1]);
+   const points=new Set(),xy=new Float64Array((n+1)*2);
+   for(let i=0;i<=n;i++){
+    const x=p[i*4+ii],y=p[i*4+jj];
+    if(i<=k)points.add(x*65537+y);
+    xy[2*i]=x;xy[2*i+1]=-y
+   }
+   const [cx,cy,dx,dy]=bounds(xy),z=Math.min((w-20)/dx,(h-20)/dy);
+   for(let i=0;i<=k;i++){xy[2*i]=w/2+z*(xy[2*i]-cx);xy[2*i+1]=h/2+z*(xy[2*i+1]-cy)}
+   for(let i=0;i<160;i++){
+     let start=Math.floor(i*n/160),end=Math.min(k,Math.floor((i+1)*n/160));
+     if(end>start)path(g,xy,start,end,gradient[i],n<2048?1.9:1)
+   }
+   dot(g,xy[0],xy[1],4,'#00877f');dot(g,xy[2*k],xy[2*k+1],4,'#df5428');
+   $('q'+j).textContent=fmt(points.size)+' 个不同投影点'
+ }
+}
+function draw(){
+  $('seek').value=index;
+  const ix=mode==0?snapshot:index-1,k=mode==0?index:n;
+  projections(ix,k);
+  const att=mode==2?50+index:(ix+1)*(n==512?50:n==32768?25000:50000);
+  $('stamp').textContent=mode==0?'链段 '+fmt(index)+' / '+fmt(n):'第 '+(ix+1)+' / '+trace[2].length+' 帧';
+  $('caption').textContent=[
+    '固定第 '+fmt(att)+' 次尝试后的构象，按链段顺序描绘。可点下方小图更换构象。',
+    '预热后第 '+fmt(att)+' 次尝试。相邻帧间隔 '+fmt(n==512?50:n==32768?25000:50000)+' 次尝试，未在构象之间插值。',
+    'N = 512，第 '+att+' 次尝试。金色点为枢轴，红色虚线是被拒绝的候选后半链，红圈标出首个碰撞格点。'][mode]+(n==32768?' 加长组仅供形状比较，不参与下方拟合。':'');
+  $('straight').style.width=(100*k/n)+'%';$('r1').textContent='末端距 '+fmt(k);
+  let rows=dims.map(d=>{
+    let [g,w,h]=canvas('p'+d),v=cache[d][ix],p=project(v,d),m=mode==2?data.moves[d][ix]:null;
+    let b=m&&m[1]>=0?project(decode(m[3],d),d):null;
+    let [cx,cy,dx,dy]=bounds(p,b);
+    return {g,w,h,d,p,b,m,cx,cy,v,z:Math.min((w-34)/dx,(h-32)/dy)}
+  });
+  for(let {g,w,h,d,p,b,m,cx,cy,v,z} of rows){
+    if($('scale').checked)z=Math.min(...rows.map(r=>r.z));
+    for(let a of b?[p,b]:[p])for(let i=0;i<=n;i++){a[2*i]=w/2+(a[2*i]-cx)*z;a[2*i+1]=h/2+(a[2*i+1]-cy)*z}
+    if($('chord').checked){g.setLineDash([4,4]);path(g,[p[0],p[1],p[2*k],p[2*k+1]],0,1,'#829aac',1.2);g.setLineDash([])}
+    let width=Math.max(1.05,Math.min(2.9,2.5*Math.pow(512/n,.22)));
+    for(let i=0;i<160;i++){
+      let start=Math.floor(i*n/160),end=Math.min(k,Math.floor((i+1)*n/160));
+      if(end>start)path(g,p,start,end,gradient[i],width)
+    }
+    dot(g,p[0],p[1],5,'#00877f');dot(g,p[2*k],p[2*k+1],5,'#df5428');
+    if(m){
+      if(b){g.setLineDash([3,3]);path(g,b,m[0],n,'#c42d32',1.7);g.setLineDash([]);g.beginPath();g.arc(b[m[1]*2],b[m[1]*2+1],9,0,Math.PI*2);g.strokeStyle='#d72c32';g.lineWidth=2;g.stroke()}
+      dot(g,p[m[0]*2],p[m[0]*2+1],5,'#eba112')
+    }
+    let r=distance(v,d,k),sum=Array(d).fill(0),s=0;
+    for(let i=0;i<(k+1)*d;i++){sum[i%d]+=v[i];s+=v[i]**2}
+    let rg=Math.sqrt(Math.max(0,s/(k+1)-sum.reduce((a,x)=>a+x*x,0)/(k+1)**2));
+    $('f'+d).innerHTML='<span>末端距 <strong>'+r.toFixed(2)+'</strong></span><span>回转半径 <strong>'+rg.toFixed(2)+'</strong></span>';
+    $('tx'+d).textContent=m?(b?'拒绝 · 枢轴 '+m[0]+'，碰撞链段 '+m[1]:'接受 · 枢轴 '+m[0]+(m[2]===(ix?sets[d][ix-1]:data.paths[d][512][0])?'，构象不变':'')):'末端坐标  ('+Array.from(v.slice(k*d,(k+1)*d)).join(', ')+')';
+    $('tx'+d).style.color=b?'#ba2730':m?'#087265':'';
+    mini(d,ix)
+  }
+}
+function pause(){playing=false;$('play').textContent='▶ 播放'}
+function stopSpin(){spin=false;$('rotate').textContent='旋转视角'}
+function anim(t){
+  let dt=Math.min(120,t-last);last=t;let dirty=false;
+  if(playing){
+    due+=dt*(+$('speed').value)*(mode==0?n/8000:mode==2?.003:n==512?.008:.0015);
+    if(due>=1){index=Math.min(+$('seek').max,index+Math.floor(due));due%=1;dirty=true;
+      if(index>=+$('seek').max)pause()}
+  }
+  if(spin){yaw[3]+=dt*.00065;alpha=(alpha+dt*.00065+3*Math.PI)%(Math.PI*2)-Math.PI;showAngle();dirty=true}
+  if(dirty)draw();if(spin||playing)request()
+}
+let pending=false;
+function request(){if(!pending){pending=true;requestAnimationFrame(t=>{pending=false;anim(t)})}}
+function showAngle(){$('sw').value=Math.round(alpha*180/Math.PI);$('angle').textContent=$('sw').value+'°'}
+$('play').onclick=()=>{if(playing){pause();return}if(index>=+$('seek').max)index=1;playing=true;due=0;last=performance.now();$('play').textContent='Ⅱ 暂停';draw();request()};
+$('prev').onclick=()=>{pause();index=Math.max(1,index-1);draw()};
+$('next').onclick=()=>{pause();index=Math.min(+$('seek').max,index+1);draw()};
+$('seek').oninput=()=>{pause();index=+$('seek').value;draw()};
+function setMode(m){
+  pause();mode=m;
+  if(m==2){n=512;$('size').value='512'}
+  $('size').disabled=m==2;
+  document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('active',+b.dataset.m==m));load();draw()
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+$('size').onchange=()=>{n=+$('size').value;setMode(mode)};
+$('rotate').onclick=()=>{if(spin){stopSpin();return}$('plane').selectedIndex=0;spin=true;last=performance.now();$('rotate').textContent='停止旋转';request()};
+$('reset').onclick=()=>{stopSpin();yaw[3]=yaw[4]=.72;pitch[3]=pitch[4]=-.51;alpha=38*Math.PI/180;$('plane').selectedIndex=0;showAngle();draw()};
+$('plane').onchange=()=>{stopSpin();draw()};
+$('sw').oninput=()=>{stopSpin();$('plane').selectedIndex=0;alpha=+$('sw').value*Math.PI/180;showAngle();draw()};
+$('scale').onchange=$('chord').onchange=draw;
+$('save').onclick=()=>{
+  pause();let ix=mode==0?snapshot:index-1,k=mode==0?index:n;
+  let csv='d,N,attempt,site,x,y,z,w\n',att=mode==2?index+50:(ix+1)*(n==512?50:n==32768?25000:50000);
+  for(let d=1;d<=4;d++)for(let i=0;i<=k;i++){
+    let v=d==1?[i]:Array.from(cache[d][ix].slice(i*d,i*d+d));
+    csv+=[d,n,d==1?'':att,i,...v,...Array(4-d).fill('')].join(',')+'\n'
+  }
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='SAW_N'+n+'_t'+att+'_k'+k+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+$('savepic').onclick=()=>{
+  pause();stopSpin();
+  let el=document.createElement('canvas');el.width=2400;el.height=1140;let c=el.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,2400,1140);c.fillStyle='#142f43';c.font='bold 52px sans-serif';
+  c.fillText('自回避行走   N = '+fmt(n)+'     '+$('stamp').textContent,70,86);
+  c.font='29px sans-serif';c.fillStyle='#456072';c.fillText($('caption').textContent,70,146,2260);
+  c.font='bold 30px sans-serif';c.fillStyle='#142f43';c.fillText('1D  直链    '+$('r1').textContent,70,215);
+  let gradient=c.createLinearGradient(500,0,2320,0);gradient.addColorStop(0,'#008f89');gradient.addColorStop(.5,'#654bb0');gradient.addColorStop(1,'#e95c22');c.fillStyle=gradient;c.fillRect(500,199,1810*(mode?1:index/n),9);
+  for(let d of dims){
+    let x=70+(d-2)*775, p=$('p'+d), f=Math.min(700/p.width,572/p.height);
+    c.fillStyle=colors[d];c.font='bold 38px sans-serif';c.fillText(d+'D    '+['','','二维平面','三维投影','四维投影   '+$('plane').value][d],x,317);
+    c.drawImage(p,x+(700-f*p.width)/2,330+(572-f*p.height)/2,f*p.width,f*p.height);
+    c.fillStyle='#142f43';c.font='32px sans-serif';c.fillText([...$('f'+d).children].map(a=>a.innerText).join('      '),x,955);
+    c.fillStyle='#516778';c.font='28px sans-serif';c.fillText($('tx'+d).textContent,x,1008);
+  }
+  c.fillText('蓝绿为起点，橙色为末端。距离以原始维度的格距计，投影交叉不表示自交。采样步数不代表物理时间。',70,1090);
+  let a=document.createElement('a');a.href=el.toDataURL();a.download='SAW_N'+n+'_view'+mode+'_'+index+'.png';a.click()
+};
+const pair=a=>a[0].toFixed(5)+' ± '+a[1].toFixed(5);
+$('fitrows').innerHTML='<tr><td>一维</td><td>1</td><td>1（精确）</td><td>1（精确）</td><td>—</td></tr>'+dims.map(d=>{
+ let a=data.fits[d];return '<tr><td style="color:'+colors[d]+'">'+['','','二维','三维','四维（有效指数）'][d]+'</td><td>'+['','','0.75','0.60','0.50'][d]+'</td><td>'+pair(a.Re128)+'</td><td>'+pair(a.Re1024)+'</td><td>'+(d==3?pair(a.Recorr128):'—')+'</td></tr>'
+}).join('');
+$('why4').textContent='均方末端距除以 N 后增长了 '+((data.fits[4].ratio[0]-1)*100).toFixed(1)+'%。虚线表示从首个点出发保持不变的参照。';
+$('notes').innerHTML='<p>主模拟覆盖 128 至 16,384 步。三维拟合采用 ln ⟨Rₑ²⟩ = a + 2ν ln N + cN<sup>−0.528</sup>。四维的有限链长有效指数会随拟合区间改变，无法从此表直接确定对数修正指数。误差是按独立重复分组计算的 jackknife 标准误，不含模型选择误差。</p><p>主模拟使用 10 个线程，用时 '+data.runtime+' 秒，每条链预热 4,000 + 12N 次，然后再尝试 600,000 次。每 10 次记录一次，拒绝后也保留原构象。32,768 步组每个维度独立运行 4 条链，每条正式尝试 300,000 次，未纳入主拟合。一维用两条可能路径精确计算，展示向右的那条。二维至四维的矩比 M₄ = ⟨Rₑ⁴⟩ / ⟨Rₑ²⟩²。</p>';
+$('raw').innerHTML='<thead><tr><th>N</th>'+dims.map(d=>'<th>'+d+'D ⟨Rₑ²⟩</th><th>'+d+'D M₄</th>').join('')+'</tr></thead><tbody>'+data.lengths.filter(v=>v<=16384).map(n=>'<tr><td>'+fmt(n)+'</td>'+dims.map(d=>'<td>'+data.stats[d][n][0].toFixed(2)+'</td><td>'+data.stats[d][n][4].toFixed(4)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+function charts(){
+ for(let ratio of [false,true]){
+  let [g,w,h]=canvas(ratio?'ratio':'loglog'),xs=data.lengths.slice(0,8),l=ratio?42:56,r=w-22,b=h-34,t=30;
+  const x=i=>l+(r-l)*i/7,y=v=>b-(b-t)*(ratio?(v-1.7)/.5:(Math.log2(v)-3)/11.5);
+  g.font='12px -apple-system, sans-serif';g.fillStyle='#597080';
+  g.textAlign='right';
+  for(let val of ratio?[1.7,1.8,1.9,2,2.1,2.2]:[8,32,128,512,2048,8192]){
+    path(g,[l,y(val),r,y(val)],0,1,'#e0e8ec',1);
+    g.fillText(ratio?val.toFixed(1):fmt(val),l-7,y(val)+4)
+  }
+  g.textAlign='center';
+  xs.forEach((v,i)=>{if(w>465||[0,2,4,7].includes(i))g.fillText(fmt(v),x(i),b+21)});
+  if(ratio){
+    let val=data.stats[4][128][0]/128;g.setLineDash([5,5]);path(g,[l,y(val),r,y(val)],0,1,'#91a4af',1.5);g.setLineDash([])
+  }
+  for(let d of ratio?[4]:[1,2,3,4]){
+    let pts=xs.flatMap((v,i)=>[x(i),y(d==1?v:ratio?data.stats[d][v][0]/v:Math.sqrt(data.stats[d][v][0]))]);
+    path(g,pts,0,7,colors[d],2);for(let i=0;i<8;i++)dot(g,pts[i*2],pts[i*2+1],4,colors[d]);
+    g.fillStyle=colors[d];g.textAlign='left';g.fillText(ratio?'4D    ⟨Rₑ²⟩ / N':d+'D',l+(ratio?0:(d-1)*40),15);g.textAlign='right';if(d===4)g.fillText('N →',r,15)
+  }
+ }
+}
+window.onresize=()=>{planeCache='';draw();charts()};
+load();snapshot=6;draw();charts();
+</script></body></html>

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+/SAW/trajectory_10min/SAW.html
+/SAW/trajectory_10min/test.html
+/SAW/trajectory_10min/pivot
+/SAW/trajectory_10min/long/longrun
+/SAW/trajectory_10min/encode
+/SAW/trajectory_10min/replay.mp4
+/SAW/trajectory_10min/SAW_*.png
+/SAW/trajectory_10min/SAW_*.gif
+/SAW/trajectory_10min/growth.png
