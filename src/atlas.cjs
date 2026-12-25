@@ -62,6 +62,6 @@ module.exports=function atlas(src){
   pages+='<article class="sheet plate" id="plate'+(i/2+1)+'"><div class="body"><div class="meta"><em>'+link('space','构象与物理图谱')+'　/　'+pad(i/2+1)+'</em><span>读数按原始坐标计算 · 插图独立缩放</span></div><h2>'+title+'</h2>'+
    pair.map(t=>instrument(t)).join('')+'</div><footer>'+link('paper','全书目录')+'　 /　'+link('quick','公式和概念速查')+'　 /　'+link('advanced','进阶专题')+'<b>'+pair[0].page+'</b></footer></article>'
  }
- return {inline,badge,menu:'<small>图谱　按图查找</small>'+link('space','<b>S</b>构象与物理图谱'),main:'<section class="page addition" id="space"><div class="inner">'+intro+pages+'<div class="pager screen">'+link('adv20','←　进阶专题')+link('top','返回首页 →')+'</div></div></section>'}
+ return {lastPage:items.at(-1).page,inline,badge,menu:'<small>图谱　按图查找</small>'+link('space','<b>S</b>构象与物理图谱'),main:'<section class="page addition" id="space"><div class="inner">'+intro+pages+'<div class="pager screen">'+link('adv20','←　进阶专题')+link('lecture4','Lecture 4 · 真实链与聚电解质 →')+'</div></div></section>'}
 }
 module.exports.catalog=catalog

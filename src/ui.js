@@ -9,9 +9,9 @@ for(let f of all('figure[data-i]')){
  slider.oninput=update
  if(button)button.onclick=()=>{alt++;update()}
 }
-for(const f of all('figure[data-lab],figure[data-deep]')){
- const source=f.dataset.deep?advanced:mathLabs
- const i=Number(f.dataset.deep||f.dataset.lab),slider=f.querySelector('input')
+for(const f of all('figure[data-lab],figure[data-deep],figure[data-lecture]')){
+ const source=f.dataset.lecture?lecture4:f.dataset.deep?advanced:mathLabs
+ const i=Number(f.dataset.lecture||f.dataset.deep||f.dataset.lab),slider=f.querySelector('input')
  const download=f.closest('article').querySelector('.csv')
  function syncCsv(){
   if(download)download.href='data:text/csv;charset=utf-8,'+encodeURIComponent(mathLabs.csv(i,+slider.value))

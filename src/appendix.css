@@ -43,7 +43,7 @@
 }
 @media print{
  #ch16 .sheet:last-of-type{break-after:page}
- #space .sheet:last-of-type{break-after:auto}
+ #lecture4 .sheet:last-of-type{break-after:auto}
  .hub .topic{margin-top:9px;padding-top:4px}
  .hub .topic>a{line-height:1.65}
  .topic>a small{font-size:14px;color:var(--fire)}
@@ -65,4 +65,11 @@
  .entry{margin-top:15px;padding-top:8px}
  .entry .eq .katex{font-size:1.12em}
  .entry p{margin:6px 0}
+}
+
+@media print{
+ #lecture4 .lesson{font-size:15px;line-height:1.62}
+ #lecture4 .diagram svg{width:510px}
+ #lecture4 .lesson h3{margin-top:14px}
+ #lecture4 .lesson figure{margin:13px 0}
 }

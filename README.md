@@ -6,7 +6,7 @@
 
 一条有 100 节的自由连接链，每节长 1 纳米。把它拉直有 100 纳米。松手后，为什么两端的典型距离只有 10 纳米？
 
-《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 17 讲、57 个逐步推导专题、12 节数学小课、30 条图解速查和 20 个进阶专题。全书配有 115 个不同的滑块实验（其中 29 个支持三维交互）、6 张补充曲线图和 49 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1–4 讲，再读第 7、8 讲。
+《一条链有多大？》是一本面向大学生的中文高分子物理电子书。全书有 17 讲、57 个逐步推导专题、12 节数学小课、30 条图解速查和 20 个进阶专题。另有 10 节 Lecture 4 课堂专题。全书配有 125 个不同的滑块实验（其中 29 个支持三维交互）、6 张补充曲线图和 59 道自测。入门部分需要向量、概率和一元微积分。第一次读可以先看第 1–4 讲，再读第 7、8 讲。
 
 ## 按链模型选读
 
@@ -16,6 +16,17 @@
 | [02 自由旋转链 FRC](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#frc) | 键长和键角固定，方位角自由 | [改变键角怎样影响尺寸？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#s65) · [特征比的有限链修正](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#frc-1) |
 | [03 高斯链](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3) | 独立高斯步，键长可变 | [为什么一段链像弹簧？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch3-5) · [怎样合并相关的键？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4-4) |
 | [04 蠕虫链 WLC](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4) | 轮廓不可伸长，弯曲有能量代价 | [怎样用持续长度描述双链 DNA？](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch4-3) |
+
+## [Lecture 4 · 从排除体积到聚电解质](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#lecture4)
+
+把缝宽减半，链沿板面伸展多少？给链带上电荷，再加盐，哪一段还会伸展？沿着同一个问题读完 10 节，每节都配有滑块实验、推导、自测和延伸阅读。Lecture 4 沿用课堂编号，书中第 4 讲仍为蠕虫链。
+
+| 课堂问题 | 交互实验 | PDF 页码 |
+| --- | --- | --- |
+| 怎样从外力和散射测出同一个尺寸指数？ | [狭缝与圆管](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-slit) · [Pincus 拉伸](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-tension) · [真实链结构因子](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-scattering) | 153–155 |
+| 为什么等浓度的氯化钙与氯化钠屏蔽能力不同？ | [链电荷与小离子](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-ions) · [Bjerrum 长度与 Debye 长度](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-debye) | 156–157 |
+| 哪个尺度先改变链的构象？ | [高斯静电团块](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-blob) · [排除体积的影响](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-solvent) · [加盐与屏蔽](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-salt) | 158–160 |
+| 链上的裸电荷与远处感受到的电荷有什么区别？ | [Manning 反离子凝聚](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-manning) · [弱聚酸的电荷调节](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#l4-regulation) | 161–162 |
 
 ## 第 9 讲拓展实验　Flory 理论在各维度有多准？
 
@@ -98,7 +109,7 @@ PDF 第 99 页为索引，100–119 页为专题。点击每节末尾的数学�
 
 [57 个推导专题](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#outline) · [对照原文查看本次补充与尚未展开的内容](原文对照.md)
 
-每讲先读概览和自测，再按需进入推导。152 页 PDF 的第 2–3 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
+每讲先读概览和自测，再按需进入推导。162 页 PDF 的第 2–3 页是可点击索引。网页也可以按原文公式号检索，例如输入 `4.19` 直接找屏蔽长度。
 
 - [随机游走入门](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1-2)（PDF 第 6–7 页）。从一维路径计数、回到原点和漂移，推到[多维均方位移与扩散方程](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch1-3)。
 - 学习回转半径，可以从[为什么回转半径里有 1/6](https://shiqiantan.github.io/PolymerConformationPhysicsSimplified/#ch2-1)读起。PDF 第 23–24 页从质心定义出发，用四步链核对点对计数，再由连续积分求出长链极限。
@@ -140,6 +151,7 @@ npm test
 - [详细推导](src/推导.md) 每节首行依次写讲号、标题、原文位置。专题默认占一页，较长的推导可用单独一行 `<!-- 续页 | 续页标题 -->` 分成两页。讲号按书稿顺序排列，旧版分享链接及图号保持不变。调整次序时同步维护 [讲号与链接映射](src/outline.cjs)，图号由各讲插图标记指定。补充曲线图见 [plots.cjs](src/plots.cjs)。
 - [数学工具箱](src/数学工具箱.md) 每组配两个实验。滑块参数、数值计算和图形见 [labs.js](src/labs.js)。[速查条目](src/公式速查.md) 的标题行依次写名称、关联锚点和检索关键词。两份附录由 [appendix.cjs](src/appendix.cjs) 排版。
 - [进阶讲义](src/进阶专题.md) 的标题行给出问题、短标题、原文式号、数学工具和正文锚点。各图的控制项与物理计算见 [advanced.js](src/advanced.js)。[concepts.cjs](src/concepts.cjs) 生成速查示意图。新增条目时注意检查索引、图的顺序与打印页码。
+- [Lecture 4 课堂专题](src/课堂专题.md) 依次给出链接标识、短标题、问题、英文关键词和关联推导。每节用 `@ ` 标记实验图注、`? ` 标记自测、`! ` 标记参考资料。[计算与绘图](src/lecture4.js) 按书稿顺序对应 10 个实验。
 - [图谱书稿](src/图谱.md) 列出模型、参数、适用范围和嵌入位置。新增条目请追加到末尾，以保留原图号。[三维坐标与测量](src/spatial.js)、[视角与遮挡](src/camera.js)、[定量图表](src/visual-math.js) 在构建时与浏览器中共用。[图谱检查](src/check-views.cjs) 核对嵌入位置、几何约束与抽样统计。
 - [图形代码](src/figures.js) 负责 SVG 和模拟数据。[阅读器模板](src/reader.html) 配合 [脚本](src/ui.js)、[正文与打印样式](src/style.css) 及 [屏幕样式](src/reader.css) 工作。
 - [构建脚本](src/build.cjs) 生成根目录的本地预览及 `docs/index.html`。阅读器借鉴 [mdBook 的分章阅读设计](https://rust-lang.github.io/mdBook/guide/reading.html)，采用独立 HTML 模板和原生 JavaScript。

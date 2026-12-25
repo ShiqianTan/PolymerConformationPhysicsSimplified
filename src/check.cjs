@@ -99,7 +99,7 @@ console.log('Verified 57 derivations, references, 6 comparative plots and numeri
 const labs=require('./labs.js')
 assert.equal(labs.controls.length,12)
 assert.equal((html.match(/<figure data-lab=/g)||[]).length,12)
-assert.equal((html.match(/<details class="exercise">/g)||[]).length,32)
+assert.equal((html.match(/<details class="exercise">/g)||[]).length,42)
 assert.equal((html.match(/class="entry"/g)||[]).length,30)
 assert.equal((html.match(/class="sheet sheetRef"/g)||[]).length,6)
 const ids=Array.from(html.matchAll(/ id="([\w-]+)"/g),m=>m[1])
@@ -219,3 +219,59 @@ assert(Math.abs(result.total+2.07539)<1e-5)
 assert.equal(result.total.toFixed(3),'-2.075')
 console.log('Verified 20 advanced topics, 30 illustrations, chain geometry, distribution moments and two-contact quadrature.')
 require('./check-views.cjs')
+
+const l4=require('./lecture4.js')
+const lessons=fs.readFileSync('src/课堂专题.md','utf8').trim().split(/\n## /).slice(1)
+assert.equal(lessons.length,10)
+assert.equal(l4.controls.length,lessons.length)
+assert.equal((html.match(/<figure data-lecture=/g)||[]).length,lessons.length)
+for(const [i,lesson] of lessons.entries()){
+ const slug=lesson.split(' | ')[0]
+ assert(html.includes('id="l4-'+slug+'"'))
+ assert.equal((lesson.match(/^@ /gm)||[]).length,1)
+ assert.equal((lesson.match(/^\? /gm)||[]).length,1)
+ assert(/^! .* \| https:\/\//m.test(lesson))
+ const [,lo,hi,step,v]=l4.controls[i]
+ assert(step>0&&lo<=v&&v<=hi)
+ for(const x of [lo,v,hi]){
+  const svg=l4.draw(i+1,x)
+  assert(svg.includes('<svg')&&svg.includes('<output'))
+  assert(!/undefined|Infinity|NaN/.test(svg),slug)
+ }
+}
+const [confinement,stretch,scatter,ions,screen,gaussian,solvent,salt,manning,charge]=l4.models
+approx(confinement(10)[0]**4,2)
+approx(confinement(10)[1]**3,4)
+approx(stretch(32)[0]/stretch(4)[0],4)
+for(const nu of [.5,.6]){
+ approx(l4.form(0,nu),1)
+ approx(l4.form(2e6,nu)/l4.form(1e6,nu),2**(-1/nu))
+}
+assert(scatter(10)[0]>scatter(10)[1])
+assert.deepEqual(ions(50),[150,50])
+approx(screen(10)[0],3.04)
+approx(screen(10)[0]/screen(10)[1],Math.sqrt(3))
+const [steps,diameter,countBlobs]=gaussian(8)
+approx(steps,625);approx(diameter,17.85);approx(countBlobs,16)
+for(const u of [.05,.1,.2]){
+ const cross=l4.blob(u**1.5,u)
+ approx(cross.g,u**-2);approx(cross.size,1/u)
+ for(const p of [.004,.008,.064]){
+  const {size,g}=l4.blob(p,u)
+  approx((p*g)**2/size,1)
+  approx(size,Math.max(Math.sqrt(g),u**.2*g**.6))
+ }
+}
+approx(solvent(1000*.1**1.5)[0],10)
+assert.equal(Math.round(l4.blob(.008,.1).g),712)
+const crossover=1000*(.304/diameter)**2
+approx(salt(crossover)[0],salt(crossover)[1])
+approx(salt(1)[0]/salt(10)[0],Math.sqrt(10))
+approx(manning(.8)[1],.8);approx(manning(4.2)[1],1)
+approx(charge(0)[0],.5);approx(charge(1/Math.LN10)[1],.5)
+for(const d of [-3,-1,0,1,3]){
+ const [free,a]=charge(d)
+ assert(a>0&&a<free&&free<1)
+ approx(Math.log(a/(1-a))+2*a,d*Math.LN10)
+}
+console.log('Verified 10 Lecture 4 labs, scaling laws, crossovers, screening and ionization.')

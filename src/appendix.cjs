@@ -1,4 +1,4 @@
-const advanced=require('./advanced.js'),concept=require('./concepts.cjs')
+const lecture4=require('./lecture4.js'),advanced=require('./advanced.js'),concept=require('./concepts.cjs')
 
 // Each pair connects one mathematical tool to two physical problems.
 module.exports=({read,md,equation,atlas,start})=>{
@@ -37,12 +37,12 @@ module.exports=({read,md,equation,atlas,start})=>{
  hub+='<p>记号看不熟时，打开'+link('quick','公式和概念速查')+'。每条都附有适用条件和推导入口。</p>'
  hub+='<div class="groupIndex">'+refs.map(({fields:[title]},i)=>link('ref'+(i+1),'R'+(i+1)+'　'+title+'<small class="paper">'+(start+2+2*tools.length+i)+'</small>')).join('')+'</div>'
  let main=page('toolbox',sheet('','hub','附录 M　/　六种方法 · 十二个实验','Mathematical Toolbox','数学工具箱',hub),names[0],names[2])
- const render=(l,i,advancedMode=false)=>{
+ const render=(l,i,key='lab')=>{
   if(l.startsWith('@ ')){
-   const labs=advancedMode?advanced:require('./labs.js')
-   const key=advancedMode?'deep':'lab'
+   const labs=key==='deep'?advanced:key==='lecture'?lecture4:require('./labs.js')
    const [label,min,max,step,v]=labs.controls[i-1]
-   return '<figure data-'+key+'="'+i+'"><div class="diagram">'+labs.draw(i,v)+'</div><div class="control"><label for="'+key+i+'">'+label+'　<b>'+v+'</b></label><input id="'+key+i+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><button>'+(!advancedMode&&i===10?'换一批路径':'复位')+'</button></div><figcaption>'+md(l.slice(2))+'</figcaption></figure>'
+   const sliderId=key==='lecture'?'l4-control-'+i:key+i
+   return '<figure data-'+key+'="'+i+'"><div class="diagram">'+labs.draw(i,v)+'</div><div class="control"><label for="'+sliderId+'">'+label+'　<b>'+v+'</b></label><input id="'+sliderId+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"><button>'+(key==='lab'&&i===10?'换一批路径':'复位')+'</button></div><figcaption>'+md(l.slice(2))+'</figcaption></figure>'
   }
   if(l.startsWith('? ')){
    const [q,a]=l.slice(2).split(' | ')
@@ -94,7 +94,7 @@ module.exports=({read,md,equation,atlas,start})=>{
   const k=Number(tool[4])-1
   const mathLabel=chapter(tool)+'　'+tools[k].fields[0]
   const back='<div class="connections">'+link(tool,mathLabel)+link(ch,chapter(ch))+link('advanced','进阶索引 ↑')+'</div>'
-  const body=lines.map(l=>render(l.replace(/^### /,'#### '),j+1,true)).join('').replace('Kompaniets 与 Panzer',kp)+atlas.inline(id)+back
+  const body=lines.map(l=>render(l.replace(/^### /,'#### '),j+1,'deep')).join('').replace('Kompaniets 与 Panzer',kp)+atlas.inline(id)+back
   const tag=link('advanced','进阶专题')+'　/　'+code
   main+=page(id,sheet('','lesson deep',tag,'原文式 '+ref,title,body,id),entries[j-1]||indexId,entries[j+1]||['space','构象与物理图谱'])
   jumps[ch]=(jumps[ch]||'')+link(id,code+'　'+title)
@@ -104,5 +104,31 @@ module.exports=({read,md,equation,atlas,start})=>{
   const anchor=main.indexOf('</div>',offset)
   main=main.slice(0,anchor)+link(id,'应用 · '+code)+main.slice(anchor)
  })
- return {menu,main,jumps}
+
+ // Lecture numbering is independent of the book's chapter IDs.
+ const lecture=read('课堂专题.md').trim().split(/\n## /).slice(1).map(chunk=>{
+  const [header,...lines]=chunk.trim().split('\n').filter(Boolean)
+  const [slug,short,title,en,target]=header.split(' | ')
+  const refs=lines.filter(l=>l.startsWith('! ')).map(l=>{
+   const [label,url]=l.slice(2).split(' | ')
+   return '<a href="'+url+'">'+label+' ↗</a>'
+  })
+  return {id:'l4-'+slug,short,title,en,target,refs,lines:lines.filter(l=>!l.startsWith('! '))}
+ })
+ const lectureMenu='<small>课堂专题</small>'+link('lecture4','<b>L4</b>真实链与聚电解质')
+ const guide='<div class="screen"><h2>Lecture 4 · 从排除体积到聚电解质</h2>'+
+  '<p>先用缝宽、拉力和散射波矢量出子链的尺寸，再看电荷与盐怎样改变这把尺。每节都可以调节一个参数，做完自测后再展开答案。</p>'+
+  '<div class="groupIndex">'+lecture.map(({id,short},j)=>link(id,String(j+1).padStart(2,'0')+'　'+short)).join('')+'</div></div>'
+ n=atlas.lastPage
+ const lessons=lecture.map(({id,short,title,en,target,refs,lines},j)=>{
+  const tag=link('lecture4','Lecture 4')+'　/　'+String(j+1).padStart(2,'0')+'　'+short
+  const body=lines.map(l=>render(l.replace(/^### /,'#### '),j+1,'lecture')).join('')+
+   '<p class="cite">延伸阅读　'+refs.join('　')+'</p>'+
+   '<div class="connections">'+link(target,'联系正文 · '+chapter(target))+
+   (j+1<lecture.length?link(lecture[j+1].id,'下一节 · '+lecture[j+1].short+' ↓'):link('lecture4','返回专题 ↑'))+'</div>'
+  jumps[target]=(jumps[target]||'')+link(id,'Lecture 4　'+short)
+  return sheet(id,'lesson',tag,en,title,body)
+ }).join('')
+ const lectureMain=page('lecture4',guide+lessons,['space','构象与物理图谱'],['top','返回首页'])
+ return {menu,main,jumps,lectureMenu,lectureMain}
 }

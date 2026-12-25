@@ -121,8 +121,8 @@ for(const [id,links] of Object.entries(extra.jumps)){
  const end=main.indexOf('</h2>',main.indexOf(anchor))+5
  main=main.slice(0,end)+'<div class="mathJump screen">'+links+'</div>'+main.slice(end)
 }
-menu+=extra.menu+atlas.menu
-main+=extra.main+atlas.main
+menu+=extra.menu+atlas.menu+extra.lectureMenu
+main+=extra.main+atlas.main+extra.lectureMain
 const source=head.trim().split('\n').pop().replace(/\[([^\]]+)\]\(([^)]+)\)/,'<a href="$2">$1</a>').replace('所附论文','原文')
 let art='<svg viewBox="0 0 680 198" aria-label="等长的三条链，每条都由同样的 120 步组成，端点位置各不相同">'
 for(let [i,seed] of [11,31,156].entries()){
@@ -139,7 +139,7 @@ for(let [i,seed] of [11,31,156].entries()){
 art+='</svg>'
 const repo='https://github.com/ShiqianTan/PolymerConformationPhysicsSimplified'
 const credit='<a href="'+repo+'">ShiqianTan</a>　·　正文与原创插图 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>　·　代码 <a href="'+repo+'/blob/main/LICENSE.md">MIT</a>'
-let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 17 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　从 01–04 的四种链模型读起，再看 07 拉伸和 08 限域。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 80</a>　　 <a href="#quick">公式和概念速查 · 93</a>　　 <a href="#advanced">进阶专题 · 99</a>　　 <a href="#space">构象图谱 · 120</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
+let printCover='<section class="page cover paper" id="paper"><div class="inner"><div class="meta"><em>高分子物理　 /　构象篇</em><span>POLYMER CONFORMATION</span></div><h1>一条链有多大<span>？</span></h1><h4>从随机步行到相分离，跟着 17 个问题重推关键公式</h4><div class="hero">'+art+'</div><p class="intro">同样是 120 步，为什么两端可以隔得这么远，也可以靠得这么近？图中是三次平面随机步行，各自缩放以显示细节。后面用三维模型，先从一条没有相互作用的链讲起。</p><div class="guide"><b>读法</b>　每讲先看图、猜结果，做完自测再读逐步推导。<a href="#steps">查找推导与原文式号 →</a><br><b>记号</b>　⟨　⟩ 表示构象平均，≈ 表示近似，≃ 省略数值系数，∝ 表示正比。<br><b>入门</b>　从 01–04 的四种链模型读起，再看 07 拉伸和 08 限域。用到向量、概率和一元微积分。<br><b>附录</b>　<a href="#toolbox">数学工具箱 · 80</a>　　 <a href="#quick">公式和概念速查 · 93</a>　　 <a href="#advanced">进阶专题 · 99</a>　　 <a href="#space">构象图谱 · 120</a>　 <a href="#lecture4">Lecture 4 · '+(atlas.lastPage+1)+'</a></div><div class="toc">'+toc+'</div><div class="cite">'+source+'<br>'+credit+'</div></div></section>'
 const stepLinks=rows=>'<div class="steps">'+rows+'</div>'
 const index=stepLinks(indexRows.join(''))
 for(const [j,rows] of indexRows.entries()){
@@ -150,7 +150,7 @@ for(const [j,rows] of indexRows.entries()){
    '<p>点击标题跳转。右侧列出原文式号和本书页码。教学延伸给出补充模型或算例。</p>'+
    stepLinks(rows)+'<footer><a href="#paper">↑　全书目录</a>　 /　'+other+'<b>'+(j+2)+'</b></footer></div>'
 }
-const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+['spatial.js','visual-math.js','camera.js','ui.js'].map(read).join('\n')
+const js=read('figures.js').split('module.exports')[0]+'\n'+read('labs.js')+'\n'+read('advanced.js')+'\n'+['lecture4.js','spatial.js','visual-math.js','camera.js','ui.js'].map(read).join('\n')
 const content={
   repo,menu,source,credit,toc,main,printCover,js,index,count:notes.length,
   route:[1,2,3,4].map(i=>'<a href="#'+ids[i]+'">'+num(i)+' '+names[i-1]+'</a>').join(' → '),
